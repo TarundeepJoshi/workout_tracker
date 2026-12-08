@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>IronPulse</title>
+  <style>
+    :root {
+      --bg: #0b0c0f;
+      --surface: #13151a;
+      --surface-2: #191c23;
+      --border: #242833;
+      --text: #f4f4f6;
+      --muted: #9ca3af;
+      --accent: #f97316;
+      --accent-hover: #fb923c;
+      --green: #10b981;
+      --red: #ef4444;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f5f5f2;
+        --surface: #ffffff;
+        --surface-2: #f1f0ec;
+        --border: #e4e2dc;
+        --text: #14161a;
+        --muted: #525866;
+        --accent: #e8590c;
+        --accent-hover: #d9480f;
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.2);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 18px;
+    }
+    h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+    .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 16px;
+    }
+    .preset-btn {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .primary-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .primary-btn:active { opacity: 0.9; }
+    .status {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.45;
+      display: none;
+    }
+    .status.info { display: block; background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+    .status.err { display: block; background: rgba(239,68,68,0.12); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+    .status.ok { display: block; background: rgba(16,185,129,0.12); color: var(--green); border: 1px solid rgba(16,185,129,0.3); }
+    .help {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    code {
+      background: var(--surface-2);
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="brand">
+      <div class="logo">IP</div>
+      <div>
+        <h1>IronPulse Mobile</h1>
+        <p class="sub">Connect to your local PC or Vercel deployment</p>
+      </div>
+    </div>
+
+    <label for="serverUrl">Backend Server URL</label>
+    <input
+      id="serverUrl"
+      type="url"
+      placeholder="https://your-app.vercel.app or http://192.168.1.22:3000"
+      autocapitalize="none"
+      autocorrect="off"
+    />
+
+    <div class="presets">
+      <button type="button" class="preset-btn" onclick="setPreset('http://192.168.1.22:3000')">
+        Local Wi-Fi (192.168.1.22:3000)
+      </button>
+      <button type="button" class="preset-btn" onclick="setPreset('http://10.0.2.2:3000')">
+        Emulator (10.0.2.2:3000)
+      </button>
+    </div>
+
+    <button id="connectBtn" type="button" class="primary-btn" onclick="connectNow()">
+      Connect &amp; Launch App
+    </button>
+
+    <div id="statusBox" class="status"></div>
+
+    <div class="help">
+      <strong>Using on home Wi-Fi?</strong> Run <code>npm run dev:mobile</code> on your PC so your phone can reach your PC&rsquo;s local IP.<br/>
+      <strong>Deployed on Vercel?</strong> Paste your <code>https://...vercel.app</code> URL once and it will auto-launch every time you open the app.
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "ironpulse_server_url";
+    const inputEl = document.getElementById("serverUrl");
+    const statusEl = document.getElementById("statusBox");
+    const btnEl = document.getElementById("connectBtn");
+
+    function setPreset(val) {
+      inputEl.value = val;
+    }
+
+    function showStatus(kind, msg) {
+      statusEl.className = "status " + kind;
+      statusEl.textContent = msg;
+    }
+
+    function normalizeUrl(raw) {
+      let u = (raw || "").trim().replace(/\/+$/, "");
+      if (u && !/^https?:\/\//i.test(u)) {
+        u = "https://" + u;
+      }
+      return u;
+    }
+
+    async function testAndRedirect(url, isAuto) {
+      if (!url) return;
+      btnEl.disabled = true;
+      showStatus("info", "Checking server at " + url + " ...");
+
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3500);
+      try {
+        const res = await fetch(url + "/api/v1/health", {
+          method: "GET",
+          signal: controller.signal,
+        });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        localStorage.setItem(STORAGE_KEY, url);
+        showStatus("ok", "Connected! Launching IronPulse...");
+        window.location.replace(url);
+      } catch (err) {
+        clearTimeout(timer);
+        btnEl.disabled = false;
+        showStatus(
+          "err",
+          (isAuto ? "Saved server unreachable (" + url + "). " : "Could not reach " + url + ". ") +
+            "Verify your PC server (npm run dev:mobile) or Vercel URL and try again."
+        );
+      }
+    }
+
+    function connectNow() {
+      const url = normalizeUrl(inputEl.value);
+      if (!url) {
+        showStatus("err", "Please enter your Vercel or local Wi-Fi URL.");
+        return;
+      }
+      inputEl.value = url;
+      testAndRedirect(url, false);
+    }
+
+    const saved = localStorage.getItem(STORAGE_KEY);
+    const navEntries = performance.getEntriesByType && performance.getEntriesByType("navigation");
+    const isBackNav = navEntries && navEntries[0] && navEntries[0].type === "back_forward";
+    if (saved && !isBackNav) {
+      inputEl.value = saved;
+      testAndRedirect(saved, true);
+    } else {
+      inputEl.value = saved || "http://192.168.1.22:3000";
+    }
+  </script>
+</body>
+</html>

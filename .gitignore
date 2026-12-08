@@ -1,0 +1,14 @@
+node_modules/
+.next/
+.pglite-data/
+.env
+.env.local
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
