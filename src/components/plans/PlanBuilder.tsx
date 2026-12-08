@@ -811,9 +811,9 @@ export function PlanBuilder({ initial }: { initial?: PlanBuilderInitialData }) {
 
       {/* STEP 3: Exercises & Individual Set Targets */}
       {step === 3 && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
           {/* Left: Day selector + Configured Exercises */}
-          <div className="lg:col-span-7 space-y-4">
+          <div className="lg:col-span-7 min-w-0 space-y-4">
             <div className="flex flex-wrap gap-2">
               {days.map((d, idx) => (
                   <button
@@ -861,19 +861,19 @@ export function PlanBuilder({ initial }: { initial?: PlanBuilderInitialData }) {
                         key={ex.localId}
                         className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-2)] p-4 space-y-3"
                       >
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-2 min-w-0">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-2 min-w-0">
                             <span className="text-xs font-mono text-[var(--text-muted)]">
                               #{exIdx + 1}
                             </span>
-                            <span className="font-semibold text-sm truncate">
+                            <span className="font-semibold text-sm">
                               {ex.exerciseName}
                             </span>
                             {ex.primaryMuscleName && (
                               <Badge variant="neutral">{ex.primaryMuscleName}</Badge>
                             )}
                           </div>
-                          <div className="flex items-center gap-1 shrink-0">
+                          <div className="flex items-center justify-end gap-1 shrink-0">
                             <Button
                               size="sm"
                               variant="ghost"
@@ -1016,13 +1016,13 @@ export function PlanBuilder({ initial }: { initial?: PlanBuilderInitialData }) {
                             onChange={(e) =>
                               updateExercise(activeDayIdx, exIdx, { notes: e.target.value })
                             }
-                            className="!w-56 !py-1.5 text-xs"
+                            className="w-full sm:w-56 !py-1.5 text-xs"
                           />
                         </div>
 
                         {ex.showAdvanced && (
-                          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 space-y-2">
-                            <div className="grid grid-cols-5 gap-2 text-[11px] font-semibold text-[var(--text-muted)]">
+                          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 space-y-2.5 overflow-x-auto">
+                            <div className="hidden sm:grid sm:grid-cols-5 gap-2 text-[11px] font-semibold text-[var(--text-muted)]">
                               <span>Set</span>
                               <span>Reps</span>
                               <span>Weight ({unit})</span>
@@ -1030,8 +1030,8 @@ export function PlanBuilder({ initial }: { initial?: PlanBuilderInitialData }) {
                               <span>Type</span>
                             </div>
                             {ex.customSets.map((cs, csIdx) => (
-                              <div key={csIdx} className="grid grid-cols-5 gap-2 items-center">
-                                <span className="text-xs font-mono">#{cs.setOrder}</span>
+                              <div key={csIdx} className="grid grid-cols-2 sm:grid-cols-5 gap-2 items-center pb-2 sm:pb-0 border-b sm:border-b-0 border-[var(--border-subtle)] last:border-b-0">
+                                <span className="text-xs font-mono col-span-2 sm:col-span-1 font-semibold">Set #{cs.setOrder}</span>
                                 <Input
                                   type="number"
                                   className="!py-1 text-xs"
@@ -1122,7 +1122,7 @@ export function PlanBuilder({ initial }: { initial?: PlanBuilderInitialData }) {
           </div>
 
           {/* Right: Exercise Library Picker */}
-          <Card className="lg:col-span-5 p-5 space-y-3 h-fit lg:sticky lg:top-20">
+          <Card className="lg:col-span-5 min-w-0 p-4 sm:p-5 space-y-3 h-fit lg:sticky lg:top-20">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold flex items-center gap-2">
                 <Dumbbell className="h-4 w-4 text-blue-400" />
@@ -1181,9 +1181,9 @@ export function PlanBuilder({ initial }: { initial?: PlanBuilderInitialData }) {
               </form>
             )}
 
-            <div className="flex gap-2">
-              <div className="relative flex-1">
-                <Search className="h-4 w-4 absolute left-3 top-3 text-[var(--text-muted)]" />
+            <div className="flex flex-col sm:flex-row gap-2">
+              <div className="relative flex-1 min-w-0">
+                <Search className="h-4 w-4 absolute left-3 top-2.5 text-[var(--text-muted)]" />
                 <Input
                   placeholder="Search exercises..."
                   className="!pl-9"
@@ -1192,7 +1192,7 @@ export function PlanBuilder({ initial }: { initial?: PlanBuilderInitialData }) {
                 />
               </div>
               <Select
-                className="!w-36"
+                className="w-full sm:w-36"
                 value={exMuscleFilter}
                 onChange={(e) => setExMuscleFilter(e.target.value)}
               >

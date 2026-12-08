@@ -61,9 +61,9 @@ export function AuthScreen() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg-app)] text-[var(--text-primary)] flex flex-col">
+    <div className="min-h-screen bg-[var(--bg-app)] text-[var(--text-primary)] flex flex-col overflow-x-hidden">
       {/* Minimal Top Bar */}
-      <header className="h-16 px-6 md:px-10 flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+      <header className="h-14 px-4 sm:px-6 md:px-10 flex items-center justify-between border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]">
         <div className="flex items-center gap-2.5">
           <div className="h-8 w-8 rounded-lg bg-[var(--accent)] flex items-center justify-center text-white">
             <Dumbbell className="h-4 w-4" />
@@ -73,15 +73,15 @@ export function AuthScreen() {
         <ThemeSegmentedSwitch />
       </header>
 
-      <div className="flex-1 flex items-center justify-center p-5 md:p-10">
-        <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-10 items-center animate-enter">
+      <div className="flex-1 flex items-center justify-center p-4 sm:p-6 md:p-10">
+        <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center animate-enter">
           {/* Left Editorial Column */}
-          <div className="lg:col-span-7 space-y-6">
+          <div className="lg:col-span-7 min-w-0 space-y-4 sm:space-y-6">
             <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[var(--accent-fg)]">
               Strength & Hypertrophy Training Log
             </p>
 
-            <h1 className="text-3xl md:text-5xl font-bold tracking-tight leading-[1.1]">
+            <h1 className="text-2xl sm:text-3xl md:text-5xl font-bold tracking-tight leading-[1.12]">
               Plan the split.
               <br />
               Log every working set.
@@ -123,7 +123,7 @@ export function AuthScreen() {
           </div>
 
           {/* Right Auth Form Card */}
-          <Card className="lg:col-span-5 p-6 md:p-7 space-y-5">
+          <Card className="lg:col-span-5 min-w-0 p-5 sm:p-6 md:p-7 space-y-5">
             <div className="space-y-1">
               <h2 className="text-lg font-bold tracking-tight">
                 {mode === "login" ? "Sign in to your log" : "Create your training account"}

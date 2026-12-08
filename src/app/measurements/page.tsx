@@ -128,15 +128,22 @@ export default function MeasurementsPage() {
       </div>
 
       <Card className="overflow-hidden">
-        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-subtle)]">
-          {MEASUREMENT_TYPES.map((mt) => {
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7">
+          {MEASUREMENT_TYPES.map((mt, idx) => {
             const latest = latestByType.get(mt.value);
             return (
-              <div key={mt.value} className="p-3.5">
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+              <div
+                key={mt.value}
+                className={`p-3.5 border-[var(--border-subtle)] ${
+                  idx % 2 === 0 ? "border-r sm:border-r" : "sm:border-r"
+                } ${idx < 6 ? "border-b lg:border-b-0" : ""} ${
+                  idx === MEASUREMENT_TYPES.length - 1 ? "col-span-2 sm:col-span-1 lg:border-r-0" : ""
+                }`}
+              >
+                <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] truncate">
                   {mt.label}
                 </p>
-                <p className="text-lg font-bold tabular-nums mt-1">
+                <p className="text-lg font-bold tabular-nums mt-1 truncate">
                   {latest ? `${latest.value} ${latest.unit}` : "—"}
                 </p>
               </div>
@@ -145,8 +152,8 @@ export default function MeasurementsPage() {
         </div>
       </Card>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <Card className="lg:col-span-4 p-5 space-y-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+        <Card className="lg:col-span-4 min-w-0 p-4 sm:p-5 space-y-4">
           <h2 className="text-sm font-bold flex items-center gap-2">
             <Ruler className="h-4 w-4 text-[var(--accent-fg)]" />
             Log Measurement
@@ -218,16 +225,16 @@ export default function MeasurementsPage() {
           </form>
         </Card>
 
-        <Card className="lg:col-span-8 p-5 space-y-4">
-          <div className="flex items-center justify-between gap-3">
-            <div>
+        <Card className="lg:col-span-8 min-w-0 p-4 sm:p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="min-w-0">
               <h2 className="text-sm font-bold">Measurement Trend</h2>
               <p className="text-xs text-[var(--text-muted)]">
                 Progression over recorded check-ins
               </p>
             </div>
             <Select
-              className="!w-40"
+              className="w-full sm:w-40"
               value={chartType}
               onChange={(e) => setChartType(e.target.value)}
             >
@@ -239,7 +246,7 @@ export default function MeasurementsPage() {
             </Select>
           </div>
 
-          <div className="h-64">
+          <div className="h-60 sm:h-64 w-full min-w-0">
             {chartSeries.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartSeries}>
@@ -286,20 +293,22 @@ export default function MeasurementsPage() {
           {items.map((item) => (
             <div
               key={item.id}
-              className="flex items-center justify-between px-5 py-3 text-xs hover:bg-[var(--bg-surface-2)]/50 transition-colors"
+              className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3 text-xs hover:bg-[var(--bg-surface-2)]/50 transition-colors"
             >
-              <div className="flex items-center gap-3">
-                <Badge variant="neutral" className="capitalize">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0">
+                <Badge variant="neutral" className="capitalize shrink-0">
                   {item.measurementType}
                 </Badge>
-                <span className="font-mono font-bold text-sm">
+                <span className="font-mono font-bold text-sm shrink-0">
                   {item.value} {item.unit}
                 </span>
                 {item.notes && (
-                  <span className="text-[var(--text-secondary)]">{item.notes}</span>
+                  <span className="text-[var(--text-secondary)] truncate max-w-[200px] sm:max-w-none">
+                    {item.notes}
+                  </span>
                 )}
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 shrink-0 ml-auto">
                 <span className="text-[var(--text-muted)]">
                   {format(new Date(item.recordedAt), "MMM d, yyyy")}
                 </span>

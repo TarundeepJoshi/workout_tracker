@@ -78,10 +78,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
-    <div className="min-h-screen flex bg-[var(--bg-app)] text-[var(--text-primary)]">
+    <div className="min-h-screen flex bg-[var(--bg-app)] text-[var(--text-primary)] overflow-x-clip">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:w-60 lg:flex-col lg:fixed lg:inset-y-0 border-r border-[var(--border-subtle)] bg-[var(--bg-surface)] z-30">
-        <div className="flex items-center justify-between px-5 h-15 border-b border-[var(--border-subtle)]">
+        <div className="flex items-center justify-between px-5 h-14 border-b border-[var(--border-subtle)]">
           <Link href="/" className="flex items-center gap-2.5">
             <div className="h-8 w-8 rounded-lg bg-[var(--accent)] flex items-center justify-center text-white">
               <Dumbbell className="h-4 w-4" />
@@ -147,30 +147,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      {/* Main Content Area */}
-      <div className="flex-1 lg:pl-60 flex flex-col min-h-screen pb-20 lg:pb-0">
+      {/* Main Content Area — min-w-0 prevents flex/grid children from overflowing mobile screens */}
+      <div className="flex-1 min-w-0 w-full lg:pl-60 flex flex-col min-h-screen pb-20 lg:pb-0">
         {/* Top Header */}
-        <header className="sticky top-0 z-20 h-15 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/90 backdrop-blur-md px-4 lg:px-8 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-20 h-14 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md px-3 sm:px-5 lg:px-8 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
             <button
               onClick={() => setMobileMenuOpen(true)}
-              className="lg:hidden p-2 rounded-lg hover:bg-[var(--bg-hover)] text-[var(--text-secondary)] cursor-pointer"
+              className="lg:hidden p-2 -ml-1 rounded-lg hover:bg-[var(--bg-hover)] text-[var(--text-secondary)] cursor-pointer shrink-0"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <Link href="/" className="flex items-center gap-2 lg:hidden">
-              <div className="h-7 w-7 rounded-lg bg-[var(--accent)] flex items-center justify-center text-white">
+            <Link href="/" className="flex items-center gap-2 lg:hidden min-w-0">
+              <div className="h-7 w-7 rounded-lg bg-[var(--accent)] flex items-center justify-center text-white shrink-0">
                 <Dumbbell className="h-3.5 w-3.5" />
               </div>
-              <span className="font-bold text-sm tracking-tight">IronPulse</span>
+              <span className="font-bold text-sm tracking-tight truncate">IronPulse</span>
             </Link>
             <span className="hidden lg:inline-block text-xs text-[var(--text-muted)]">
-              Training Log & Performance Analytics
+              Training Log &amp; Performance Analytics
             </span>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 shrink-0">
             <div className="hidden sm:block">
               <ThemeSegmentedSwitch />
             </div>
@@ -180,16 +180,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             <Link
               href="/workout"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-semibold px-3.5 py-2 transition-all active:scale-[0.985]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-semibold px-3 sm:px-3.5 py-2 transition-all active:scale-[0.985]"
             >
               <Play className="h-3.5 w-3.5 fill-current" />
-              <span>Start Workout</span>
+              <span className="hidden xs:inline sm:inline">Start Workout</span>
+              <span className="sm:hidden">Train</span>
             </Link>
           </div>
         </header>
 
         {/* Page Body */}
-        <main className="flex-1 p-4 md:p-6 lg:p-8 max-w-[1320px] w-full mx-auto">
+        <main className="flex-1 min-w-0 w-full p-3.5 sm:p-5 lg:p-8 max-w-[1320px] mx-auto overflow-x-clip">
           {children}
         </main>
       </div>
@@ -198,10 +199,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/55 backdrop-blur-xs"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative w-72 max-w-[85vw] bg-[var(--bg-surface)] border-r border-[var(--border-subtle)] h-full flex flex-col p-4 z-10">
+          <div className="relative w-72 max-w-[82vw] bg-[var(--bg-surface)] border-r border-[var(--border-subtle)] h-full flex flex-col p-4 z-10">
             <div className="flex items-center justify-between pb-4 border-b border-[var(--border-subtle)]">
               <div className="flex items-center gap-2.5">
                 <div className="h-8 w-8 rounded-lg bg-[var(--accent)] flex items-center justify-center text-white">
@@ -272,12 +273,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               key={item.href}
               href={item.href}
               className={clsx(
-                "flex flex-col items-center justify-center gap-1 text-[10px] font-medium",
+                "flex flex-col items-center justify-center gap-1 text-[10px] font-medium min-w-0",
                 active ? "text-[var(--accent-fg)]" : "text-[var(--text-muted)]"
               )}
             >
               <item.icon className="h-5 w-5" />
-              <span>{item.label}</span>
+              <span className="truncate">{item.label}</span>
             </Link>
           );
         })}

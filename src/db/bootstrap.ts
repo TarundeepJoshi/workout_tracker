@@ -704,7 +704,10 @@ export async function createDefaultUpperLowerPlanForUser(
   return plan.id;
 }
 
-async function seedReferenceAndDemoData(db: AppDatabase): Promise<void> {
+async function seedReferenceAndDemoData(
+  db: AppDatabase,
+  options?: { skipDemoUser?: boolean }
+): Promise<void> {
   // 1. Seed muscle groups idempotently
   const existingMuscles = await db.select().from(schema.muscleGroups);
   const muscleBySlug = new Map(existingMuscles.map((m) => [m.slug, m.id]));
@@ -766,6 +769,8 @@ async function seedReferenceAndDemoData(db: AppDatabase): Promise<void> {
       }
     }
   }
+
+  if (options?.skipDemoUser) return;
 
   // 3. Seed Demo User + 4 weeks of rich training history if no users exist yet
   const [{ count }] = await db
@@ -1069,8 +1074,9 @@ export async function ensureDbReady(): Promise<void> {
 
 export async function bootstrapDatabaseInstance(
   db: AppDatabase,
-  execSql: (sqlStr: string) => Promise<void>
+  execSql: (sqlStr: string) => Promise<void>,
+  options?: { skipDemoUser?: boolean }
 ): Promise<void> {
   await execSql(DDL_SQL);
-  await seedReferenceAndDemoData(db);
+  await seedReferenceAndDemoData(db, options);
 }

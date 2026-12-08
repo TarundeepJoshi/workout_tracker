@@ -114,8 +114,8 @@ export default function ExerciseProgressionPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <Card className="lg:col-span-7 p-5 space-y-3">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+        <Card className="lg:col-span-7 min-w-0 p-4 sm:p-5 space-y-3">
           <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
             Profile &amp; Execution
           </h2>
@@ -146,7 +146,7 @@ export default function ExerciseProgressionPage() {
           </p>
         </Card>
 
-        <Card className="lg:col-span-5 p-5 space-y-3">
+        <Card className="lg:col-span-5 min-w-0 p-4 sm:p-5 space-y-3">
           <div className="flex items-center gap-2">
             <Award className="h-4 w-4 text-[var(--warning-fg)]" />
             <h2 className="text-sm font-bold">Personal Records</h2>
@@ -185,13 +185,13 @@ export default function ExerciseProgressionPage() {
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <Card className="p-5">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+        <Card className="min-w-0 p-4 sm:p-5">
           <h3 className="text-sm font-bold">Max Weight &amp; Estimated 1RM ({unit})</h3>
           <p className="text-xs text-[var(--text-muted)] mb-4">
             Epley estimate: Weight × (1 + Reps / 30) for 1–15 reps. Estimate only.
           </p>
-          <div className="h-64">
+          <div className="h-60 sm:h-64 w-full min-w-0">
             {chartData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartData}>
@@ -240,12 +240,12 @@ export default function ExerciseProgressionPage() {
           </div>
         </Card>
 
-        <Card className="p-5">
+        <Card className="min-w-0 p-4 sm:p-5">
           <h3 className="text-sm font-bold">Total Volume Over Time ({unit})</h3>
           <p className="text-xs text-[var(--text-muted)] mb-4">
             Sum of completed working sets (Weight × Reps)
           </p>
-          <div className="h-64">
+          <div className="h-60 sm:h-64 w-full min-w-0">
             {chartData.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={chartData}>
@@ -284,13 +284,13 @@ export default function ExerciseProgressionPage() {
           </div>
         </Card>
 
-        <Card className="p-5 lg:col-span-2">
+        <Card className="min-w-0 p-4 sm:p-5 lg:col-span-2">
           <h3 className="text-sm font-bold">Total Reps &amp; Session Log</h3>
           <p className="text-xs text-[var(--text-muted)] mb-4">
             Working reps completed and best set per session
           </p>
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-            <div className="lg:col-span-7 h-56">
+            <div className="lg:col-span-7 min-w-0 h-52 sm:h-56 w-full">
               {chartData.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chartData}>
@@ -324,7 +324,7 @@ export default function ExerciseProgressionPage() {
                 </div>
               )}
             </div>
-            <div className="lg:col-span-5 max-h-56 overflow-y-auto divide-y divide-[var(--border-subtle)] border border-[var(--border-subtle)] rounded-lg">
+            <div className="lg:col-span-5 min-w-0 max-h-56 overflow-y-auto divide-y divide-[var(--border-subtle)] border border-[var(--border-subtle)] rounded-lg">
               {progression
                 .slice()
                 .reverse()

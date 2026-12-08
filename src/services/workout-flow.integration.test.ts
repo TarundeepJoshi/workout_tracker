@@ -24,9 +24,13 @@ import { getUserPersonalRecords } from "@/services/records.service";
 async function createIsolatedTestDb() {
   const client = new PGlite();
   const db = drizzle(client, { schema }) as unknown as AppDatabase;
-  await bootstrapDatabaseInstance(db, async (sqlStr) => {
-    await client.exec(sqlStr);
-  });
+  await bootstrapDatabaseInstance(
+    db,
+    async (sqlStr) => {
+      await client.exec(sqlStr);
+    },
+    { skipDemoUser: true }
+  );
   return db;
 }
 

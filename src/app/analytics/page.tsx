@@ -126,12 +126,12 @@ export default function AnalyticsPage() {
           </p>
         </div>
 
-        <div className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-2)] p-0.5">
+        <div className="grid grid-cols-5 w-full sm:w-auto sm:inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-2)] p-0.5">
           {(["daily", "weekly", "monthly", "yearly", "custom"] as const).map((tf) => (
             <button
               key={tf}
               onClick={() => setTimeframe(tf)}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-md capitalize transition-colors cursor-pointer ${
+              className={`px-1.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold rounded-md capitalize transition-colors cursor-pointer text-center truncate ${
                 timeframe === tf
                   ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs"
                   : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
@@ -198,7 +198,7 @@ export default function AnalyticsPage() {
       ) : (
         <>
           <Card className="overflow-hidden">
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-subtle)]">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
               {[
                 { label: "Sessions", val: String(data.summary.totalWorkouts) },
                 {
@@ -211,24 +211,33 @@ export default function AnalyticsPage() {
                 },
                 { label: "Working Sets", val: String(data.summary.totalSets) },
                 { label: "Total Reps", val: data.summary.totalReps.toLocaleString() },
-              ].map((item) => (
-                <div key={item.label} className="p-4">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[var(--text-muted)]">
+              ].map((item, idx) => (
+                <div
+                  key={item.label}
+                  className={`p-3.5 sm:p-4 border-[var(--border-subtle)] ${
+                    idx % 2 === 0 ? "border-r sm:border-r" : "sm:border-r"
+                  } ${idx < 4 ? "border-b lg:border-b-0" : ""} ${
+                    idx === 4 ? "col-span-2 sm:col-span-1 lg:border-r-0" : ""
+                  }`}
+                >
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[var(--text-muted)] truncate">
                     {item.label}
                   </p>
-                  <p className="text-xl font-bold tabular-nums mt-1">{item.val}</p>
+                  <p className="text-lg sm:text-xl font-bold tabular-nums mt-1 truncate">
+                    {item.val}
+                  </p>
                 </div>
               ))}
             </div>
           </Card>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <Card className="p-5">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+            <Card className="min-w-0 p-4 sm:p-5">
               <h2 className="text-sm font-bold">Training Volume ({unit})</h2>
               <p className="text-xs text-[var(--text-muted)] mb-4 capitalize">
                 {timeframe} volume accumulation
               </p>
-              <div className="h-72">
+              <div className="h-60 sm:h-72 w-full min-w-0">
                 {seriesData.length > 0 ? (
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={seriesData}>
@@ -266,12 +275,12 @@ export default function AnalyticsPage() {
               </div>
             </Card>
 
-            <Card className="p-5">
+            <Card className="min-w-0 p-4 sm:p-5">
               <h2 className="text-sm font-bold">Sessions &amp; Working Sets</h2>
               <p className="text-xs text-[var(--text-muted)] mb-4 capitalize">
                 {timeframe} frequency and set volume
               </p>
-              <div className="h-72">
+              <div className="h-60 sm:h-72 w-full min-w-0">
                 {seriesData.length > 0 ? (
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={seriesData}>
@@ -332,7 +341,7 @@ export default function AnalyticsPage() {
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-              <div className="lg:col-span-6 h-72">
+              <div className="lg:col-span-6 min-w-0 h-64 sm:h-72 w-full">
                 {data.muscleGroups.length > 0 ? (
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={data.muscleGroups}>
@@ -374,8 +383,30 @@ export default function AnalyticsPage() {
                 )}
               </div>
 
-              <div className="lg:col-span-6 overflow-x-auto">
-                <table className="w-full text-xs text-left">
+              <div className="lg:col-span-6 min-w-0">
+                {/* Mobile Card Breakdown */}
+                <div className="md:hidden divide-y divide-[var(--border-subtle)] border border-[var(--border-subtle)] rounded-lg overflow-hidden">
+                  {data.muscleGroups.map((mg) => (
+                    <div key={mg.slug} className="p-3 bg-[var(--bg-surface-2)]/40 space-y-1.5 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold">{mg.name}</span>
+                        <span className="font-mono font-semibold text-[var(--positive-fg)]">
+                          {displayWeight(mg.directVolumeKg)}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[var(--text-secondary)] font-mono">
+                        <span className="text-[var(--accent-fg)] font-semibold">{mg.directSets} direct</span>
+                        <span>{mg.indirectSets} assist</span>
+                        <span>{mg.effectiveWeightedSets} eff.</span>
+                        <span>{mg.sessionsTrained} sess</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop Table */}
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-xs text-left">
                   <thead>
                     <tr className="border-b border-[var(--border-subtle)] text-[var(--text-muted)]">
                       <th className="py-2 pr-3">Muscle Group</th>
@@ -412,16 +443,46 @@ export default function AnalyticsPage() {
                     ))}
                   </tbody>
                 </table>
+                </div>
               </div>
             </div>
           </Card>
 
-          <Card className="p-5 space-y-3">
+          <Card className="p-4 sm:p-5 space-y-3 min-w-0">
             <div className="flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-[var(--positive-fg)]" />
               <h2 className="text-sm font-bold">Exercise Performance &amp; Progression</h2>
             </div>
-            <div className="overflow-x-auto">
+
+            {/* Mobile Card List */}
+            <div className="md:hidden divide-y divide-[var(--border-subtle)] border border-[var(--border-subtle)] rounded-lg overflow-hidden">
+              {data.topExercises.map((ex) => (
+                <Link
+                  key={ex.exerciseId}
+                  href={`/exercises/${ex.exerciseId}`}
+                  className="block p-3 bg-[var(--bg-surface-2)]/40 hover:bg-[var(--bg-surface-2)] space-y-1.5 text-xs"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-[var(--accent-fg)] truncate">
+                      {ex.exerciseName}
+                    </span>
+                    <span className="font-mono font-semibold text-[var(--positive-fg)] shrink-0">
+                      {displayWeight(ex.volumeKg)}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-secondary)] font-mono">
+                    <span>
+                      {ex.sessionsCount} sess · {ex.setsCount} sets · Max {displayWeight(ex.maxWeightKg)}
+                    </span>
+                    {ex.bestE1rmKg !== null && (
+                      <Badge variant="amber">{displayWeight(ex.bestE1rmKg)} est.</Badge>
+                    )}
+                  </div>
+                </Link>
+              ))}
+            </div>
+
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-xs text-left">
                 <thead>
                   <tr className="border-b border-[var(--border-subtle)] text-[var(--text-muted)]">

@@ -258,17 +258,17 @@ export default function HistoryPage() {
                   onClick={() =>
                     setExpanded((prev) => ({ ...prev, [sess.id]: !isOpen }))
                   }
-                  className="p-4 md:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3 cursor-pointer hover:bg-[var(--bg-surface-2)]/50 transition-colors"
+                  className="p-3.5 sm:p-4 md:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-3 cursor-pointer hover:bg-[var(--bg-surface-2)]/50 transition-colors"
                 >
-                  <div className="space-y-1.5">
-                    <div className="flex flex-wrap items-center gap-2">
+                  <div className="space-y-1.5 min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                       <span className="text-xs font-semibold text-[var(--accent-fg)]">
                         {format(new Date(sess.startedAt), "EEE, MMM d, yyyy")}
                       </span>
                       {sess.planName && (
-                        <Badge variant="neutral">
-                          <Layers className="h-3 w-3" />
-                          {sess.planName}
+                        <Badge variant="neutral" className="max-w-full truncate">
+                          <Layers className="h-3 w-3 shrink-0" />
+                          <span className="truncate">{sess.planName}</span>
                           {sess.planVersionNumber ? ` v${sess.planVersionNumber}` : ""}
                         </Badge>
                       )}
@@ -276,14 +276,14 @@ export default function HistoryPage() {
                         {sess.status.replace("_", " ")}
                       </Badge>
                     </div>
-                    <h2 className="text-base md:text-lg font-bold tracking-tight">
+                    <h2 className="text-base md:text-lg font-bold tracking-tight truncate">
                       {sess.sessionName}
                     </h2>
                     <div className="flex flex-wrap gap-1.5 text-xs text-[var(--text-secondary)]">
                       {sess.exercises.slice(0, 4).map((e) => (
                         <span
                           key={e.id}
-                          className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface-2)] px-2 py-0.5"
+                          className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface-2)] px-2 py-0.5 max-w-full truncate"
                         >
                           {e.exerciseNameSnapshot}:{" "}
                           <strong className="text-[var(--text-primary)]">
@@ -299,12 +299,12 @@ export default function HistoryPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3 shrink-0">
-                    <div className="text-right font-mono text-xs">
+                  <div className="flex items-center justify-between md:justify-end gap-3 pt-2 md:pt-0 border-t md:border-t-0 border-[var(--border-subtle)] shrink-0">
+                    <div className="text-left md:text-right font-mono text-xs">
                       <p className="font-bold text-sm text-[var(--positive-fg)]">
                         {displayWeight(sess.totalVolumeKg)}
                       </p>
-                      <p className="text-[var(--text-muted)] flex items-center justify-end gap-1">
+                      <p className="text-[var(--text-muted)] flex items-center md:justify-end gap-1">
                         <Clock className="h-3 w-3" />
                         {sess.durationMinutes ?? "—"}m · {sess.totalCompletedSets} sets
                       </p>
@@ -331,13 +331,21 @@ export default function HistoryPage() {
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpanded((prev) => ({ ...prev, [sess.id]: !isOpen }))
+                        }
+                        className="p-1.5 text-[var(--text-muted)] cursor-pointer"
+                        aria-label="Toggle session details"
+                      >
+                        {isOpen ? (
+                          <ChevronUp className="h-5 w-5" />
+                        ) : (
+                          <ChevronDown className="h-5 w-5" />
+                        )}
+                      </button>
                     </div>
-
-                    {isOpen ? (
-                      <ChevronUp className="h-5 w-5 text-[var(--text-muted)]" />
-                    ) : (
-                      <ChevronDown className="h-5 w-5 text-[var(--text-muted)]" />
-                    )}
                   </div>
                 </div>
 
@@ -376,7 +384,7 @@ export default function HistoryPage() {
                                   className="flex items-center justify-between text-xs bg-[var(--bg-surface)] px-3 py-2"
                                 >
                                   {isEditing ? (
-                                    <div className="flex items-center gap-2 w-full">
+                                    <div className="flex flex-wrap items-center gap-1.5 w-full">
                                       <span className="font-mono text-[var(--text-muted)]">
                                         #{s.setNumber}
                                       </span>

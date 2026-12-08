@@ -263,26 +263,33 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Unified Hairline Metric Strip (replaces 6 identical glowing cards) */}
+      {/* Unified Hairline Metric Strip */}
       <Card className="overflow-hidden animate-enter stagger-1">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-subtle)]">
-          {metrics.map((m) => (
-            <div key={m.label} className="p-4 md:px-5 md:py-4">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[var(--text-muted)]">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
+          {metrics.map((m, idx) => (
+            <div
+              key={m.label}
+              className={`p-3.5 sm:p-4 md:px-5 border-[var(--border-subtle)] ${
+                idx % 2 === 0 ? "border-r sm:border-r" : "sm:border-r"
+              } ${idx < 4 ? "border-b lg:border-b-0" : idx < 3 ? "sm:border-b" : ""} ${
+                idx === metrics.length - 1 ? "lg:border-r-0" : ""
+              }`}
+            >
+              <p className="text-[11px] font-semibold uppercase tracking-[0.07em] text-[var(--text-muted)] truncate">
                 {m.label}
               </p>
-              <p className="text-xl md:text-2xl font-bold tabular-nums tracking-tight mt-1">
+              <p className="text-lg sm:text-xl md:text-2xl font-bold tabular-nums tracking-tight mt-1 truncate">
                 {m.value}
               </p>
-              <p className="text-[11px] text-[var(--text-secondary)] mt-0.5">{m.note}</p>
+              <p className="text-[11px] text-[var(--text-secondary)] mt-0.5 truncate">{m.note}</p>
             </div>
           ))}
         </div>
       </Card>
 
       {/* Primary Asymmetric Grid: Next Session (5) + Weekly Volume (7) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 animate-enter stagger-2">
-        <Card className="lg:col-span-5 flex flex-col justify-between overflow-hidden">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 animate-enter stagger-2">
+        <Card className="lg:col-span-5 min-w-0 flex flex-col justify-between overflow-hidden">
           <div>
             <div className="px-5 py-4 border-b border-[var(--border-subtle)] flex items-center justify-between">
               <div>
@@ -344,23 +351,23 @@ export default function DashboardPage() {
           </div>
         </Card>
 
-        <Card className="lg:col-span-7 p-5 flex flex-col justify-between">
-          <div className="flex items-baseline justify-between mb-4">
-            <div>
-              <h2 className="text-base font-bold">Weekly Volume ({unit})</h2>
+        <Card className="lg:col-span-7 min-w-0 p-4 sm:p-5 flex flex-col justify-between">
+          <div className="flex items-baseline justify-between gap-2 mb-4">
+            <div className="min-w-0">
+              <h2 className="text-sm sm:text-base font-bold truncate">Weekly Volume ({unit})</h2>
               <p className="text-xs text-[var(--text-muted)]">
                 Completed working sets only
               </p>
             </div>
             <Link
               href="/analytics"
-              className="text-xs font-medium text-[var(--accent-fg)] hover:underline"
+              className="text-xs font-medium text-[var(--accent-fg)] hover:underline shrink-0"
             >
               Open Analytics
             </Link>
           </div>
 
-          <div className="h-72 w-full">
+          <div className="h-60 sm:h-72 w-full min-w-0">
             {volumeSeries.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={volumeSeries}>
@@ -414,11 +421,11 @@ export default function DashboardPage() {
       </div>
 
       {/* Secondary 3-Column Analytics Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 animate-enter stagger-3">
-        <Card className="lg:col-span-4 p-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 animate-enter stagger-3">
+        <Card className="lg:col-span-4 min-w-0 p-4 sm:p-5">
           <h2 className="text-sm font-bold">Sessions Per Week</h2>
           <p className="text-xs text-[var(--text-muted)] mb-4">Weekly consistency</p>
-          <div className="h-56 w-full">
+          <div className="h-52 sm:h-56 w-full min-w-0">
             {volumeSeries.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={volumeSeries}>
@@ -455,15 +462,15 @@ export default function DashboardPage() {
           </div>
         </Card>
 
-        <Card className="lg:col-span-4 p-5">
-          <div className="flex items-center justify-between gap-2 mb-3">
-            <div>
+        <Card className="lg:col-span-4 min-w-0 p-4 sm:p-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div className="min-w-0">
               <h2 className="text-sm font-bold">Strength Curve</h2>
               <p className="text-xs text-[var(--text-muted)]">Top weight &amp; Est. 1RM</p>
             </div>
             {data.charts.topExercises.length > 0 && (
               <Select
-                className="!w-36 !py-1 text-xs"
+                className="w-full sm:w-36 !py-1 text-xs"
                 value={selectedExId}
                 onChange={(e) => setSelectedExId(e.target.value)}
               >
@@ -475,7 +482,7 @@ export default function DashboardPage() {
               </Select>
             )}
           </div>
-          <div className="h-56 w-full">
+          <div className="h-52 sm:h-56 w-full min-w-0">
             {progressionSeries.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={progressionSeries}>
@@ -524,10 +531,10 @@ export default function DashboardPage() {
           </div>
         </Card>
 
-        <Card className="lg:col-span-4 p-5">
+        <Card className="lg:col-span-4 min-w-0 p-4 sm:p-5">
           <h2 className="text-sm font-bold">Direct Sets by Muscle</h2>
           <p className="text-xs text-[var(--text-muted)] mb-4">Primary target working sets</p>
-          <div className="h-56 w-full">
+          <div className="h-52 sm:h-56 w-full min-w-0">
             {data.charts.muscleGroups.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart

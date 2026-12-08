@@ -469,23 +469,23 @@ export default function LiveWorkoutSessionPage() {
   const ringCircumference = 2 * Math.PI * 16;
 
   return (
-    <div className="space-y-5 pb-28 animate-enter">
-      {/* Sticky Live Session Bar */}
-      <Card className="sticky top-15 z-20 p-4 border-[var(--border-strong)] bg-[var(--bg-surface)]/95 backdrop-blur-md">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-          <div>
-            <div className="flex flex-wrap items-center gap-2">
+    <div className="space-y-4 sm:space-y-5 pb-24 sm:pb-28 animate-enter">
+      {/* Live Session Header (sticky on tablet/desktop, clean flow on mobile to avoid overlap) */}
+      <Card className="md:sticky md:top-14 z-20 p-3 sm:p-4 border-[var(--border-strong)] bg-[var(--bg-surface)]/95 backdrop-blur-md">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 sm:gap-3">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <Badge variant={session.status === "completed" ? "green" : "accent"}>
-                {session.status === "completed" ? "Completed" : "Live Session"}
+                {session.status === "completed" ? "Completed" : "Live"}
               </Badge>
               {session.planName && (
-                <span className="text-xs text-[var(--text-muted)]">
+                <span className="text-[11px] sm:text-xs text-[var(--text-muted)] truncate max-w-[180px] sm:max-w-none">
                   {session.planName}
                   {session.planVersionNumber ? ` · v${session.planVersionNumber}` : ""}
                 </span>
               )}
               <span
-                className={`text-[11px] font-medium px-2 py-0.5 rounded ${
+                className={`text-[10px] sm:text-[11px] font-medium px-1.5 sm:px-2 py-0.5 rounded ${
                   saveState === "saved"
                     ? "text-[var(--positive-fg)] bg-[var(--positive-soft)]"
                     : saveState === "saving"
@@ -494,20 +494,20 @@ export default function LiveWorkoutSessionPage() {
                 }`}
               >
                 {saveState === "saved"
-                  ? "Autosaved"
+                  ? "Saved"
                   : saveState === "saving"
                   ? "Saving..."
-                  : "Retry needed"}
+                  : "Retry"}
               </span>
             </div>
-            <h1 className="text-lg md:text-xl font-bold mt-1 tracking-tight">
+            <h1 className="text-base sm:text-lg md:text-xl font-bold mt-1 tracking-tight truncate">
               {session.sessionName}
             </h1>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="flex items-center gap-4 text-xs font-mono bg-[var(--bg-surface-2)] px-3.5 py-2 rounded-lg border border-[var(--border-subtle)]">
-              <span className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2 sm:gap-3">
+            <div className="flex items-center gap-2.5 sm:gap-4 text-[11px] sm:text-xs font-mono bg-[var(--bg-surface-2)] px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg border border-[var(--border-subtle)]">
+              <span className="flex items-center gap-1">
                 <Clock className="h-3.5 w-3.5 text-[var(--accent-fg)]" />
                 {formatDuration(elapsedSec)}
               </span>
@@ -521,24 +521,26 @@ export default function LiveWorkoutSessionPage() {
             </div>
 
             {session.status === "in_progress" && (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 sm:gap-2">
                 <Button
                   size="sm"
                   variant="ghost"
-                  className="text-[var(--danger-fg)]"
+                  className="text-[var(--danger-fg)] !px-2 sm:!px-3"
                   onClick={handleAbandonWorkout}
+                  title="Abandon workout"
                 >
                   <XCircle className="h-4 w-4" />
                   <span className="hidden sm:inline">Abandon</span>
                 </Button>
                 <Button
-                  size="md"
+                  size="sm"
                   variant="success"
+                  className="sm:h-9 sm:px-4"
                   disabled={finishing}
                   onClick={handleFinishWorkout}
                 >
                   <CheckCircle2 className="h-4 w-4" />
-                  {finishing ? "Finishing..." : "Finish Workout"}
+                  <span>{finishing ? "Finishing..." : "Finish"}</span>
                 </Button>
               </div>
             )}
@@ -744,119 +746,151 @@ export default function LiveWorkoutSessionPage() {
                   )}
 
                   <div className="space-y-2">
-                    <div className="grid grid-cols-12 gap-2 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] px-1">
-                      <span className="col-span-2 sm:col-span-1">Set</span>
-                      <span className="col-span-4 sm:col-span-3">Weight ({unit})</span>
-                      <span className="col-span-3 sm:col-span-2">Reps</span>
+                    <div className="grid grid-cols-[26px_1fr_1fr_auto] sm:grid-cols-12 gap-1.5 sm:gap-2 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] px-1">
+                      <span className="sm:col-span-1">Set</span>
+                      <span className="sm:col-span-3">Weight ({unit})</span>
+                      <span className="sm:col-span-2">Reps</span>
                       <span className="hidden sm:block sm:col-span-2">RIR</span>
                       <span className="hidden sm:block sm:col-span-2">Type</span>
-                      <span className="col-span-3 sm:col-span-2 text-right">Done</span>
+                      <span className="sm:col-span-2 text-right pr-1">Done</span>
                     </div>
 
                     {ex.sets.map((s, sIdx) => (
                       <div
                         key={s.id}
-                        className={`grid grid-cols-12 gap-2 items-center rounded-lg border p-2 transition-colors ${
+                        className={`rounded-lg border p-2 transition-colors ${
                           s.completed
                             ? "border-[var(--positive-border)] bg-[var(--positive-soft)]"
                             : "border-[var(--border-subtle)] bg-[var(--bg-surface-2)]"
                         }`}
                       >
-                        <div className="col-span-2 sm:col-span-1 flex items-center">
-                          <span className="text-xs font-mono font-bold px-1">
-                            {s.isWarmup ? "W" : sIdx + 1}
-                          </span>
+                        <div className="grid grid-cols-[26px_1fr_1fr_auto] sm:grid-cols-12 gap-1.5 sm:gap-2 items-center">
+                          <div className="sm:col-span-1 flex items-center justify-center sm:justify-start">
+                            <span className="text-xs font-mono font-bold">
+                              {s.isWarmup ? "W" : sIdx + 1}
+                            </span>
+                          </div>
+
+                          <div className="sm:col-span-3 min-w-0">
+                            <Input
+                              type="number"
+                              inputMode="decimal"
+                              step="0.5"
+                              min="0"
+                              placeholder={
+                                ex.previousPerformance
+                                  ? `${convertWeightValue(ex.previousPerformance.bestSetWeight) ?? 0}`
+                                  : "0"
+                              }
+                              value={
+                                s.weightKg !== null
+                                  ? convertWeightValue(s.weightKg) ?? ""
+                                  : ""
+                              }
+                              onChange={(e) =>
+                                handleSetInputChange(ex.id, s, "weight", e.target.value)
+                              }
+                              className="!h-10 sm:!h-11 !px-2 text-center font-mono text-sm sm:text-base font-semibold bg-[var(--bg-surface)]"
+                            />
+                          </div>
+
+                          <div className="sm:col-span-2 min-w-0">
+                            <Input
+                              type="number"
+                              inputMode="numeric"
+                              min="0"
+                              placeholder={`${ex.minRepsSnapshot}-${ex.maxRepsSnapshot}`}
+                              value={s.reps ?? ""}
+                              onChange={(e) =>
+                                handleSetInputChange(ex.id, s, "reps", e.target.value)
+                              }
+                              className="!h-10 sm:!h-11 !px-2 text-center font-mono text-sm sm:text-base font-semibold bg-[var(--bg-surface)]"
+                            />
+                          </div>
+
+                          <div className="hidden sm:block sm:col-span-2">
+                            <Input
+                              type="number"
+                              step="0.5"
+                              min="0"
+                              max="10"
+                              placeholder="RIR"
+                              value={s.rir ?? ""}
+                              onChange={(e) =>
+                                handleSetInputChange(ex.id, s, "rir", e.target.value)
+                              }
+                              className="!h-11 text-center font-mono text-sm bg-[var(--bg-surface)]"
+                            />
+                          </div>
+
+                          <div className="hidden sm:block sm:col-span-2">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleWarmup(ex.id, s)}
+                              className={`w-full h-11 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
+                                s.isWarmup
+                                  ? "border-[var(--warning-border)] bg-[var(--warning-soft)] text-[var(--warning-fg)]"
+                                  : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+                              }`}
+                            >
+                              {s.isWarmup ? "Warm-up" : "Working"}
+                            </button>
+                          </div>
+
+                          <div className="sm:col-span-2 flex items-center justify-end gap-1">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleComplete(ex, s)}
+                              className={`h-10 w-10 sm:h-11 sm:w-12 rounded-lg flex items-center justify-center border transition-all active:scale-95 cursor-pointer shrink-0 ${
+                                s.completed
+                                  ? "bg-[var(--positive)] border-[var(--positive)] text-white"
+                                  : "bg-[var(--bg-surface)] border-[var(--border-strong)] text-[var(--text-muted)] hover:border-[var(--accent)]"
+                              }`}
+                              aria-label="Toggle set completed"
+                            >
+                              <Check className="h-5 w-5" />
+                            </button>
+                            {ex.sets.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveSet(ex.id, s.id)}
+                                className="h-10 w-8 sm:h-11 sm:w-9 rounded-lg flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--danger-fg)] cursor-pointer shrink-0"
+                                title="Remove set"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </button>
+                            )}
+                          </div>
                         </div>
 
-                        <div className="col-span-4 sm:col-span-3">
-                          <Input
-                            type="number"
-                            inputMode="decimal"
-                            step="0.5"
-                            min="0"
-                            placeholder={
-                              ex.previousPerformance
-                                ? `${convertWeightValue(ex.previousPerformance.bestSetWeight) ?? 0}`
-                                : "0"
-                            }
-                            value={
-                              s.weightKg !== null
-                                ? convertWeightValue(s.weightKg) ?? ""
-                                : ""
-                            }
-                            onChange={(e) =>
-                              handleSetInputChange(ex.id, s, "weight", e.target.value)
-                            }
-                            className="!h-11 text-center font-mono text-base font-semibold bg-[var(--bg-surface)]"
-                          />
-                        </div>
-
-                        <div className="col-span-3 sm:col-span-2">
-                          <Input
-                            type="number"
-                            inputMode="numeric"
-                            min="0"
-                            placeholder={`${ex.minRepsSnapshot}-${ex.maxRepsSnapshot}`}
-                            value={s.reps ?? ""}
-                            onChange={(e) =>
-                              handleSetInputChange(ex.id, s, "reps", e.target.value)
-                            }
-                            className="!h-11 text-center font-mono text-base font-semibold bg-[var(--bg-surface)]"
-                          />
-                        </div>
-
-                        <div className="hidden sm:block sm:col-span-2">
-                          <Input
-                            type="number"
-                            step="0.5"
-                            min="0"
-                            max="10"
-                            placeholder="RIR"
-                            value={s.rir ?? ""}
-                            onChange={(e) =>
-                              handleSetInputChange(ex.id, s, "rir", e.target.value)
-                            }
-                            className="!h-11 text-center font-mono text-sm bg-[var(--bg-surface)]"
-                          />
-                        </div>
-
-                        <div className="hidden sm:block sm:col-span-2">
+                        {/* Compact mobile row for RIR & Warm-up toggle */}
+                        <div className="flex sm:hidden items-center justify-between gap-2 mt-2 pt-2 border-t border-[var(--border-subtle)]/60">
                           <button
                             type="button"
                             onClick={() => handleToggleWarmup(ex.id, s)}
-                            className={`w-full h-11 rounded-lg border text-xs font-medium cursor-pointer transition-colors ${
+                            className={`px-2.5 py-1 rounded text-[11px] font-medium border cursor-pointer ${
                               s.isWarmup
                                 ? "border-[var(--warning-border)] bg-[var(--warning-soft)] text-[var(--warning-fg)]"
                                 : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
                             }`}
                           >
-                            {s.isWarmup ? "Warm-up" : "Working"}
+                            {s.isWarmup ? "Warm-up Set" : "Working Set"}
                           </button>
-                        </div>
-
-                        <div className="col-span-3 sm:col-span-2 flex items-center justify-end gap-1">
-                          <button
-                            type="button"
-                            onClick={() => handleToggleComplete(ex, s)}
-                            className={`h-11 flex-1 sm:flex-none sm:w-12 rounded-lg flex items-center justify-center border transition-all active:scale-95 cursor-pointer ${
-                              s.completed
-                                ? "bg-[var(--positive)] border-[var(--positive)] text-white"
-                                : "bg-[var(--bg-surface)] border-[var(--border-strong)] text-[var(--text-muted)] hover:border-[var(--accent)]"
-                            }`}
-                            aria-label="Toggle set completed"
-                          >
-                            <Check className="h-5 w-5" />
-                          </button>
-                          {ex.sets.length > 1 && (
-                            <button
-                              type="button"
-                              onClick={() => handleRemoveSet(ex.id, s.id)}
-                              className="h-11 px-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--danger-fg)] cursor-pointer"
-                              title="Remove set"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </button>
-                          )}
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-[11px] text-[var(--text-muted)]">RIR</span>
+                            <Input
+                              type="number"
+                              step="0.5"
+                              min="0"
+                              max="10"
+                              placeholder="—"
+                              value={s.rir ?? ""}
+                              onChange={(e) =>
+                                handleSetInputChange(ex.id, s, "rir", e.target.value)
+                              }
+                              className="!h-7 !w-14 !px-1.5 text-center font-mono text-xs bg-[var(--bg-surface)]"
+                            />
+                          </div>
                         </div>
                       </div>
                     ))}
@@ -883,7 +917,7 @@ export default function LiveWorkoutSessionPage() {
                       placeholder="Exercise notes..."
                       defaultValue={ex.notes}
                       onBlur={(e) => handleExerciseNotesBlur(ex.id, e.target.value)}
-                      className="sm:!w-64 !py-1.5 text-xs"
+                      className="w-full sm:w-64 !py-1.5 text-xs"
                     />
                   </div>
                 </div>
