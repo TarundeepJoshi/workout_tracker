@@ -383,6 +383,8 @@ export async function getSessionDetail(db: AppDatabase, userId: string, sessionI
     return {
       ...se,
       equipment: exMeta?.equipment ?? "barbell",
+      imageUrl: exMeta?.imageUrl ?? null,
+      instructions: exMeta?.instructions ?? "",
       muscles,
       sets,
       personalRecords: prs,

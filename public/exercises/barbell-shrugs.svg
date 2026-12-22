@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 190" fill="none">
+  <rect width="320" height="190" rx="14" fill="#13151a"/>
+  <rect x="1" y="1" width="318" height="188" rx="13" stroke="#262a34" stroke-width="2"/>
+  <line x1="194" y1="16" x2="194" y2="174" stroke="#242833" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <!-- Left: Exercise Biomechanics -->
+  <g>
+    <!-- Barbell Shrugs -->
+    <circle cx="95" cy="52" r="10" fill="#94a3b8"/>
+    <path d="M95 64 L95 112 L84 156 M95 112 L106 156" stroke="#cbd5e1" stroke-width="9.5" stroke-linecap="round" fill="none"/>
+    <path d="M82 66 L76 108 M108 66 L114 108" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round"/>
+    <line x1="62" y1="110" x2="128" y2="110" stroke="#94a3b8" stroke-width="4"/>
+    <circle cx="64" cy="110" r="11" fill="#f97316"/>
+    <circle cx="126" cy="110" r="11" fill="#f97316"/>
+    <path d="M62 70 L62 52 M57 58 L62 50 L67 58" stroke="#f97316" stroke-width="2.2" fill="none"/>
+    <path d="M128 70 L128 52 M123 58 L128 50 L133 58" stroke="#f97316" stroke-width="2.2" fill="none"/>
+  </g>
+  <!-- Right: Target Muscle Anatomy Map -->
+  <g>
+    <circle cx="257" cy="36" r="10" fill="#334155"/>
+    <path d="M238 52 C245 48 269 48 276 52 L274 92 L240 92 Z" fill="#242833"/>
+    <rect x="228" y="54" width="9" height="44" rx="4" fill="#242833"/>
+    <rect x="277" y="54" width="9" height="44" rx="4" fill="#242833"/>
+    <rect x="241" y="94" width="13" height="62" rx="6" fill="#242833"/>
+    <rect x="260" y="94" width="13" height="62" rx="6" fill="#242833"/>
+    <path d="M240 58 L257 84 L274 58 L266 54 L257 62 L248 54 Z" fill="#f97316"/>
+  </g>
+  <!-- Label Chip -->
+  <rect x="204" y="162" width="106" height="20" rx="6" fill="#191c23" stroke="#2d3340"/>
+  <text x="257" y="175" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="600" fill="#f97316">Upper Traps</text>
+</svg>

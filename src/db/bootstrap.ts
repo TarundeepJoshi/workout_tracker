@@ -1,5 +1,5 @@
 import bcrypt from "bcryptjs";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { getDb, runRawSql, schema, type AppDatabase } from "./index";
 import { computePersonalRecords } from "@/lib/fitness-math";
 
@@ -91,10 +91,12 @@ CREATE TABLE IF NOT EXISTS exercises (
   movement_pattern VARCHAR(60) NOT NULL DEFAULT 'compound',
   category VARCHAR(60) NOT NULL DEFAULT 'strength',
   instructions TEXT NOT NULL DEFAULT '',
+  image_url VARCHAR(500),
   is_custom BOOLEAN NOT NULL DEFAULT FALSE,
   is_favorite BOOLEAN NOT NULL DEFAULT FALSE,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+ALTER TABLE exercises ADD COLUMN IF NOT EXISTS image_url VARCHAR(500);
 CREATE INDEX IF NOT EXISTS exercises_owner_idx ON exercises(owner_user_id);
 
 CREATE TABLE IF NOT EXISTS exercise_muscles (
@@ -231,6 +233,7 @@ interface ExerciseSeedDef {
   category: string;
   description: string;
   instructions: string;
+  imageUrl: string;
   primary: { slug: string; headFocus: string };
   secondary: Array<{ slug: string; headFocus: string }>;
 }
@@ -243,6 +246,7 @@ const EXERCISES_SEED: ExerciseSeedDef[] = [
     category: "strength",
     description: "Classic flat barbell press targeting the sternal pectoralis major, anterior deltoids, and triceps.",
     instructions: "Retract shoulder blades, plant feet firmly, lower bar to mid-chest with control, press to lockout.",
+    imageUrl: "/exercises/bench-press.svg",
     primary: { slug: "chest", headFocus: "Sternal / middle fibres" },
     secondary: [
       { slug: "shoulders", headFocus: "Anterior deltoid" },
@@ -256,6 +260,7 @@ const EXERCISES_SEED: ExerciseSeedDef[] = [
     category: "hypertrophy",
     description: "Vertical bodyweight pull building upper-back width and arm strength.",
     instructions: "Grip slightly wider than shoulder width, depress scapulae, pull chest toward the bar.",
+    imageUrl: "/exercises/pull-ups.svg",
     primary: { slug: "back", headFocus: "Latissimus dorsi & teres major" },
     secondary: [
       { slug: "arms", headFocus: "Biceps brachii & brachioradialis" },
@@ -269,6 +274,7 @@ const EXERCISES_SEED: ExerciseSeedDef[] = [
     category: "hypertrophy",
     description: "Incline dumbbell press emphasizing the clavicular (upper) chest fibres.",
     instructions: "Set bench to 30°, keep elbows tucked ~45°, lower dumbbells to upper chest and press smoothly.",
+    imageUrl: "/exercises/incline-press.svg",
     primary: { slug: "chest", headFocus: "Clavicular / upper fibres" },
     secondary: [
       { slug: "shoulders", headFocus: "Anterior deltoid" },
@@ -282,6 +288,7 @@ const EXERCISES_SEED: ExerciseSeedDef[] = [
     category: "hypertrophy",
     description: "Unilateral dumbbell row targeting lats, rhomboids, and mid-back thickness.",
     instructions: "Brace non-working hand on bench, keep spine neutral, drive elbow back toward hip.",
+    imageUrl: "/exercises/single-arm-row.svg",
     primary: { slug: "back", headFocus: "Latissimus dorsi & rhomboids" },
     secondary: [
       { slug: "arms", headFocus: "Biceps brachii & brachialis" },
@@ -295,6 +302,7 @@ const EXERCISES_SEED: ExerciseSeedDef[] = [
     category: "hypertrophy",
     description: "Shoulder abduction isolation targeting the lateral deltoid for shoulder width.",
     instructions: "Raise dumbbells slightly in front of the torso plane to shoulder height with soft elbows.",
+    imageUrl: "/exercises/lateral-raise.svg",
     primary: { slug: "shoulders", headFocus: "Lateral deltoid" },
     secondary: [{ slug: "back", headFocus: "Upper trapezius" }],
   },
@@ -305,6 +313,7 @@ const EXERCISES_SEED: ExerciseSeedDef[] = [
     category: "hypertrophy",
     description: "Cable extension training elbow extension across the triceps heads.",
     instructions: "Keep upper arms pinned beside torso, fully extend elbows, control the eccentric.",
+    imageUrl: "/exercises/tricep-extension.svg",
     primary: { slug: "triceps", headFocus: "Long & lateral heads" },
     secondary: [],
   },
@@ -315,6 +324,7 @@ const EXERCISES_SEED: ExerciseSeedDef[] = [
     category: "hypertrophy",
     description: "Standing supinated curl targeting the biceps brachii.",
     instructions: "Keep elbows at sides without swinging torso, curl and supinate wrist at the top.",
+    imageUrl: "/exercises/dumbbell-curl.svg",
     primary: { slug: "arms", headFocus: "Biceps brachii (short & long heads)" },
     secondary: [],
   },
@@ -325,6 +335,7 @@ const EXERCISES_SEED: ExerciseSeedDef[] = [
     category: "strength",
     description: "High-bar or low-bar barbell back squat for foundational lower-body strength.",
     instructions: "Brace core, break at hips and knees simultaneously, descend to parallel or below, drive through mid-foot.",
+    imageUrl: "/exercises/squat.svg",
     primary: { slug: "quads", headFocus: "Vastus lateralis & vastus medialis" },
     secondary: [
       { slug: "glutes", headFocus: "Gluteus maximus" },
@@ -338,6 +349,7 @@ const EXERCISES_SEED: ExerciseSeedDef[] = [
     category: "hypertrophy",
     description: "Hip-hinge barbell movement targeting hamstrings and glutes under loaded stretch.",
     instructions: "Maintain soft knees, push hips straight back keeping bar close to thighs, drive hips forward.",
+    imageUrl: "/exercises/romanian-deadlift.svg",
     primary: { slug: "hamstrings", headFocus: "Biceps femoris & semitendinosus" },
     secondary: [
       { slug: "glutes", headFocus: "Gluteus maximus" },
@@ -351,6 +363,7 @@ const EXERCISES_SEED: ExerciseSeedDef[] = [
     category: "hypertrophy",
     description: "Unilateral split squat challenging quads, glutes, and single-leg stability.",
     instructions: "Rear foot elevated on bench, lower back knee toward floor keeping front shin controlled.",
+    imageUrl: "/exercises/bulgarian-split-squat.svg",
     primary: { slug: "quads", headFocus: "Rectus femoris & vastus medialis" },
     secondary: [{ slug: "glutes", headFocus: "Gluteus maximus & medius" }],
   },
@@ -361,6 +374,7 @@ const EXERCISES_SEED: ExerciseSeedDef[] = [
     category: "hypertrophy",
     description: "Seated or lying knee flexion isolation for hamstrings.",
     instructions: "Align knee joint with machine pivot, curl pad smoothly, control the return.",
+    imageUrl: "/exercises/leg-curl.svg",
     primary: { slug: "hamstrings", headFocus: "Hamstrings" },
     secondary: [],
   },
@@ -371,6 +385,7 @@ const EXERCISES_SEED: ExerciseSeedDef[] = [
     category: "hypertrophy",
     description: "Machine knee extension emphasizing the quadriceps including rectus femoris.",
     instructions: "Keep hips seated firmly, extend knees to full contraction, pause briefly at top.",
+    imageUrl: "/exercises/leg-extension.svg",
     primary: { slug: "quads", headFocus: "Rectus femoris & vastus lateralis" },
     secondary: [],
   },
@@ -381,6 +396,7 @@ const EXERCISES_SEED: ExerciseSeedDef[] = [
     category: "hypertrophy",
     description: "Standing calf raise for gastrocnemius and soleus hypertrophy.",
     instructions: "Pause at the bottom stretch for 1–2 seconds, press onto toes to peak contraction.",
+    imageUrl: "/exercises/calf-raise.svg",
     primary: { slug: "calves", headFocus: "Gastrocnemius & soleus" },
     secondary: [],
   },
@@ -391,6 +407,7 @@ const EXERCISES_SEED: ExerciseSeedDef[] = [
     category: "strength",
     description: "Standing barbell press building overhead strength across deltoids and triceps.",
     instructions: "Brace glutes and abs, press bar vertically past face, lock out overhead.",
+    imageUrl: "/exercises/overhead-press.svg",
     primary: { slug: "shoulders", headFocus: "Anterior & lateral deltoid" },
     secondary: [
       { slug: "triceps", headFocus: "Long & medial heads" },
@@ -404,6 +421,7 @@ const EXERCISES_SEED: ExerciseSeedDef[] = [
     category: "strength",
     description: "Bent-over barbell row for overall back thickness and pulling strength.",
     instructions: "Hinge torso to ~45°, pull bar toward lower ribs, squeeze shoulder blades together.",
+    imageUrl: "/exercises/barbell-row.svg",
     primary: { slug: "back", headFocus: "Rhomboids, trapezius & lats" },
     secondary: [
       { slug: "arms", headFocus: "Biceps brachii" },
@@ -417,6 +435,7 @@ const EXERCISES_SEED: ExerciseSeedDef[] = [
     category: "strength",
     description: "Narrow-grip flat bench press shifting greater demand onto triceps and inner chest.",
     instructions: "Grip shoulder-width, keep elbows tucked close to torso, press explosively.",
+    imageUrl: "/exercises/close-grip-bench-press.svg",
     primary: { slug: "triceps", headFocus: "Lateral & medial heads" },
     secondary: [
       { slug: "chest", headFocus: "Sternal pectoralis major" },
@@ -430,6 +449,7 @@ const EXERCISES_SEED: ExerciseSeedDef[] = [
     category: "hypertrophy",
     description: "Cable pulldown targeting latissimus dorsi width with adjustable resistance.",
     instructions: "Pull bar to upper chest by driving elbows down toward hips.",
+    imageUrl: "/exercises/lat-pulldown.svg",
     primary: { slug: "back", headFocus: "Latissimus dorsi" },
     secondary: [{ slug: "arms", headFocus: "Biceps brachii" }],
   },
@@ -440,6 +460,7 @@ const EXERCISES_SEED: ExerciseSeedDef[] = [
     category: "hypertrophy",
     description: "Parallel bar dips targeting lower chest fibres, triceps, and anterior delts.",
     instructions: "Lean torso slightly forward for chest emphasis, descend to 90° elbow bend, press up.",
+    imageUrl: "/exercises/dips.svg",
     primary: { slug: "chest", headFocus: "Lower-region emphasis" },
     secondary: [
       { slug: "triceps", headFocus: "Long & lateral heads" },
@@ -453,6 +474,7 @@ const EXERCISES_SEED: ExerciseSeedDef[] = [
     category: "hypertrophy",
     description: "Bent-over or cable reverse fly targeting the posterior deltoid and mid-traps.",
     instructions: "Hinge at hips, sweep arms out wide in an arc without shrugging.",
+    imageUrl: "/exercises/rear-delt-fly.svg",
     primary: { slug: "shoulders", headFocus: "Posterior deltoid" },
     secondary: [{ slug: "back", headFocus: "Rhomboids & middle trapezius" }],
   },
@@ -463,6 +485,7 @@ const EXERCISES_SEED: ExerciseSeedDef[] = [
     category: "hypertrophy",
     description: "Neutral-grip dumbbell curl emphasizing brachialis and brachioradialis alongside biceps.",
     instructions: "Keep palms facing each other throughout the rep, curl smoothly without elbow drift.",
+    imageUrl: "/exercises/hammer-curls.svg",
     primary: { slug: "arms", headFocus: "Brachialis & brachioradialis" },
     secondary: [],
   },
@@ -473,6 +496,7 @@ const EXERCISES_SEED: ExerciseSeedDef[] = [
     category: "strength",
     description: "Conventional barbell deadlift for total posterior chain and grip strength.",
     instructions: "Set bar over mid-foot, pull slack out of bar, push floor away and lock hips through.",
+    imageUrl: "/exercises/deadlift.svg",
     primary: { slug: "back", headFocus: "Spinal erectors & trapezius" },
     secondary: [
       { slug: "hamstrings", headFocus: "Hamstrings" },
@@ -486,6 +510,7 @@ const EXERCISES_SEED: ExerciseSeedDef[] = [
     category: "strength",
     description: "Front-racked barbell squat emphasizing upright torso and high quad recruitment.",
     instructions: "Keep elbows high, descend straight down between heels, drive up keeping chest proud.",
+    imageUrl: "/exercises/front-squat.svg",
     primary: { slug: "quads", headFocus: "Quadriceps" },
     secondary: [
       { slug: "core", headFocus: "Rectus abdominis & spinal stabilizers" },
@@ -499,6 +524,7 @@ const EXERCISES_SEED: ExerciseSeedDef[] = [
     category: "hypertrophy",
     description: "Guided sled press allowing high lower-body volume without spinal loading.",
     instructions: "Place feet shoulder-width, lower sled deep without lifting lower back off pad, press.",
+    imageUrl: "/exercises/leg-press.svg",
     primary: { slug: "quads", headFocus: "Vastus lateralis & medialis" },
     secondary: [{ slug: "glutes", headFocus: "Gluteus maximus" }],
   },
@@ -507,8 +533,9 @@ const EXERCISES_SEED: ExerciseSeedDef[] = [
     equipment: "cable",
     movementPattern: "isolation",
     category: "hypertrophy",
-    description: "Constant-tension chest fly targeting sternal pectorals.",
+    description: "Constant-tension chest fly targeting sternal and lower pectorals.",
     instructions: "Maintain slight elbow bend, bring hands together in front of chest, feel stretch on return.",
+    imageUrl: "/exercises/cable-fly.svg",
     primary: { slug: "chest", headFocus: "Sternal / middle fibres" },
     secondary: [{ slug: "shoulders", headFocus: "Anterior deltoid" }],
   },
@@ -519,6 +546,7 @@ const EXERCISES_SEED: ExerciseSeedDef[] = [
     category: "hypertrophy",
     description: "Rope pull to forehead level for rear delts, external rotators, and scapular health.",
     instructions: "Pull rope toward forehead while externally rotating hands back.",
+    imageUrl: "/exercises/face-pull.svg",
     primary: { slug: "shoulders", headFocus: "Posterior deltoid" },
     secondary: [{ slug: "back", headFocus: "Middle trapezius & rhomboids" }],
   },
@@ -529,8 +557,133 @@ const EXERCISES_SEED: ExerciseSeedDef[] = [
     category: "hypertrophy",
     description: "Core flexion movement targeting rectus abdominis and obliques.",
     instructions: "Hang from bar, curl pelvis upward rather than swinging legs.",
+    imageUrl: "/exercises/hanging-leg-raise.svg",
     primary: { slug: "core", headFocus: "Rectus abdominis" },
     secondary: [{ slug: "core", headFocus: "Obliques" }],
+  },
+  {
+    name: "Overhead Cable Tricep Extension",
+    equipment: "cable",
+    movementPattern: "isolation",
+    category: "hypertrophy",
+    description: "Overhead rope extension placing the triceps long head under maximum stretch.",
+    instructions: "Face away from low/mid pulley, keep elbows pointed forward, extend cleanly overhead.",
+    imageUrl: "/exercises/overhead-cable-tricep-extension.svg",
+    primary: { slug: "triceps", headFocus: "Long-head stretch emphasis" },
+    secondary: [{ slug: "core", headFocus: "Spinal stabilizers" }],
+  },
+  {
+    name: "Seated Cable Row",
+    equipment: "cable",
+    movementPattern: "horizontal_pull",
+    category: "hypertrophy",
+    description: "Seated cable row building mid-back density, rhomboids, and lower-lat thickness.",
+    instructions: "Sit tall, let scapulae protract forward for a stretch, pull handle to navel and squeeze.",
+    imageUrl: "/exercises/seated-cable-row.svg",
+    primary: { slug: "back", headFocus: "Rhomboids, middle trapezius & lats" },
+    secondary: [
+      { slug: "arms", headFocus: "Biceps brachii" },
+      { slug: "shoulders", headFocus: "Posterior deltoid" },
+    ],
+  },
+  {
+    name: "Barbell Shrugs",
+    equipment: "barbell",
+    movementPattern: "isolation",
+    category: "hypertrophy",
+    description: "Loaded scapular elevation targeting upper trapezius fullness and neck stability.",
+    instructions: "Hold bar at thighs, elevate shoulders straight toward ears without rolling, pause at top.",
+    imageUrl: "/exercises/barbell-shrugs.svg",
+    primary: { slug: "back", headFocus: "Upper trapezius" },
+    secondary: [{ slug: "arms", headFocus: "Brachioradialis (grip)" }],
+  },
+  {
+    name: "Incline Dumbbell Curl",
+    equipment: "dumbbell",
+    movementPattern: "isolation",
+    category: "hypertrophy",
+    description: "Incline bench curl stretching the biceps long head behind the torso.",
+    instructions: "Set bench to 45°, let arms hang straight down, curl with elbows pinned back.",
+    imageUrl: "/exercises/incline-dumbbell-curl.svg",
+    primary: { slug: "arms", headFocus: "Long-head emphasis" },
+    secondary: [],
+  },
+  {
+    name: "Seated Dumbbell Shoulder Press",
+    equipment: "dumbbell",
+    movementPattern: "vertical_push",
+    category: "hypertrophy",
+    description: "Seated overhead dumbbell press for balanced anterior and lateral deltoid growth.",
+    instructions: "Set bench upright ~80°, lower dumbbells to ear height, press up without arching.",
+    imageUrl: "/exercises/seated-dumbbell-shoulder-press.svg",
+    primary: { slug: "shoulders", headFocus: "Anterior & lateral deltoid" },
+    secondary: [{ slug: "triceps", headFocus: "Lateral & medial heads" }],
+  },
+  {
+    name: "Cable Lateral Raise",
+    equipment: "cable",
+    movementPattern: "isolation",
+    category: "hypertrophy",
+    description: "Single-arm cable lateral raise delivering constant tension at the bottom stretch.",
+    instructions: "Set pulley to wrist height, sweep arm outward in scapular plane to shoulder height.",
+    imageUrl: "/exercises/cable-lateral-raise.svg",
+    primary: { slug: "shoulders", headFocus: "Lateral deltoid" },
+    secondary: [{ slug: "back", headFocus: "Upper trapezius" }],
+  },
+  {
+    name: "Skull Crushers",
+    equipment: "barbell",
+    movementPattern: "isolation",
+    category: "hypertrophy",
+    description: "Lying EZ-bar / barbell triceps extension loading all three triceps heads.",
+    instructions: "Angle upper arms slightly behind vertical, lower bar behind forehead, extend smoothly.",
+    imageUrl: "/exercises/skull-crushers.svg",
+    primary: { slug: "triceps", headFocus: "Long, lateral & medial heads" },
+    secondary: [{ slug: "shoulders", headFocus: "Anterior deltoid stabilizers" }],
+  },
+  {
+    name: "Preacher Curl",
+    equipment: "dumbbell",
+    movementPattern: "isolation",
+    category: "hypertrophy",
+    description: "Supported arm curl emphasizing the biceps short head and peak tension at the bottom.",
+    instructions: "Rest triceps flat on angled pad, lower under control to full extension, curl cleanly.",
+    imageUrl: "/exercises/preacher-curl.svg",
+    primary: { slug: "arms", headFocus: "Short-head emphasis" },
+    secondary: [],
+  },
+  {
+    name: "Cable Crunch",
+    equipment: "cable",
+    movementPattern: "core",
+    category: "hypertrophy",
+    description: "Kneeling rope crunch for progressive spinal flexion overload of the abs.",
+    instructions: "Lock hips stationary, curl ribcage down toward pelvis using the abs.",
+    imageUrl: "/exercises/cable-crunch.svg",
+    primary: { slug: "core", headFocus: "Rectus abdominis" },
+    secondary: [{ slug: "core", headFocus: "Obliques" }],
+  },
+  {
+    name: "Barbell Hip Thrust",
+    equipment: "barbell",
+    movementPattern: "hinge",
+    category: "hypertrophy",
+    description: "Bench-supported hip extension for maximal gluteus maximus peak contraction.",
+    instructions: "Rest mid-scapulae on bench, keep shins vertical at top, drive hips to full lockout.",
+    imageUrl: "/exercises/barbell-hip-thrust.svg",
+    primary: { slug: "glutes", headFocus: "Gluteus maximus" },
+    secondary: [{ slug: "hamstrings", headFocus: "Hamstrings" }],
+  },
+  {
+    name: "Seated Calf Raise",
+    equipment: "machine",
+    movementPattern: "isolation",
+    category: "hypertrophy",
+    description: "Bent-knee calf raise isolating the soleus for lower-leg thickness.",
+    instructions: "Pause in deep ankle dorsiflexion at the bottom, drive onto balls of feet.",
+    imageUrl: "/exercises/seated-calf-raise.svg",
+    primary: { slug: "calves", headFocus: "Soleus emphasis" },
+    secondary: [],
   },
 ];
 
@@ -635,20 +788,179 @@ export async function createDefaultUpperLowerPlanForUser(
   userId: string,
   activate: boolean = true
 ): Promise<string> {
+  return createSeededPlanFromTemplate(db, userId, {
+    name: "4-Day Upper/Lower — Strength + Size",
+    description:
+      "Balanced 4-day Upper/Lower split combining heavy compound strength (3–5 reps) with targeted hypertrophy accessories.",
+    goal: "strength_and_size",
+    experienceLevel: "intermediate",
+    scheduleType: "weekly",
+    versionLabel: "v1 — Initial 4-Day Upper/Lower",
+    changeSummary: "Seeded default 4-Day Upper/Lower Strength + Size template",
+    days: DEFAULT_UPPER_LOWER_DAYS,
+    activate,
+  });
+}
+
+const DEFAULT_PPL_DAYS: typeof DEFAULT_UPPER_LOWER_DAYS = [
+  {
+    dayName: "Day 1 — Push A (Chest, Delts, Triceps)",
+    dayType: "training",
+    description:
+      "Complete upper/mid/lower chest stimulation with front & lateral delts and long/lateral triceps heads.",
+    estimatedMinutes: 70,
+    exercises: [
+      { name: "Incline Press", sets: 4, minReps: 6, maxReps: 8, restSeconds: 150, targetWeight: 22.5, notes: "Upper clavicular chest" },
+      { name: "Bench Press", sets: 3, minReps: 6, maxReps: 8, restSeconds: 180, targetWeight: 55, notes: "Mid sternal chest" },
+      { name: "Cable Fly", sets: 3, minReps: 10, maxReps: 12, restSeconds: 75, targetWeight: 12.5, notes: "Full inner/lower chest stretch & squeeze" },
+      { name: "Overhead Press", sets: 3, minReps: 6, maxReps: 8, restSeconds: 150, targetWeight: 40, notes: "Anterior & lateral deltoids" },
+      { name: "Lateral Raise", sets: 4, minReps: 12, maxReps: 15, restSeconds: 60, targetWeight: 7.5, notes: "Medial delt shoulder width" },
+      { name: "Overhead Cable Tricep Extension", sets: 3, minReps: 10, maxReps: 12, restSeconds: 75, targetWeight: 20, notes: "Triceps long-head stretch" },
+      { name: "Tricep Extension", sets: 3, minReps: 10, maxReps: 12, restSeconds: 60, targetWeight: 22.5, notes: "Lateral & medial triceps heads" },
+    ],
+  },
+  {
+    dayName: "Day 2 — Pull A (Back Width, Thickness, Traps, Biceps)",
+    dayType: "training",
+    description:
+      "Full back development across lats, rhomboids, traps, rear delts, biceps long head, and forearms.",
+    estimatedMinutes: 70,
+    exercises: [
+      { name: "Pull-ups", sets: 4, minReps: 6, maxReps: 10, restSeconds: 150, targetWeight: null, notes: "Lat width & teres major" },
+      { name: "Barbell Row", sets: 4, minReps: 6, maxReps: 8, restSeconds: 150, targetWeight: 60, notes: "Mid-back thickness & rhomboids" },
+      { name: "Seated Cable Row", sets: 3, minReps: 10, maxReps: 12, restSeconds: 90, targetWeight: 50, notes: "Full scapular protraction & squeeze" },
+      { name: "Face Pull", sets: 4, minReps: 12, maxReps: 15, restSeconds: 60, targetWeight: 17.5, notes: "Rear delts & external rotators" },
+      { name: "Barbell Shrugs", sets: 3, minReps: 10, maxReps: 12, restSeconds: 75, targetWeight: 70, notes: "Upper trapezius" },
+      { name: "Incline Dumbbell Curl", sets: 3, minReps: 10, maxReps: 12, restSeconds: 60, targetWeight: 10, notes: "Biceps long-head stretch" },
+      { name: "Hammer Curls", sets: 3, minReps: 10, maxReps: 12, restSeconds: 60, targetWeight: 12, notes: "Brachialis & brachioradialis" },
+    ],
+  },
+  {
+    dayName: "Day 3 — Legs A (Quads, Hamstrings, Calves, Core)",
+    dayType: "training",
+    description:
+      "Quad-dominant lower session paired with hamstring hinge/curl, standing calves, and lower abs.",
+    estimatedMinutes: 70,
+    exercises: [
+      { name: "Squat", sets: 4, minReps: 5, maxReps: 7, restSeconds: 180, targetWeight: 77.5, notes: "Quad sweep & glutes" },
+      { name: "Romanian Deadlift", sets: 3, minReps: 6, maxReps: 8, restSeconds: 150, targetWeight: 72.5, notes: "Lengthened hamstring overload" },
+      { name: "Leg Press", sets: 3, minReps: 10, maxReps: 12, restSeconds: 120, targetWeight: 135, notes: "Deep quad volume" },
+      { name: "Leg Curl", sets: 3, minReps: 10, maxReps: 12, restSeconds: 90, targetWeight: 42.5, notes: "Hamstring knee flexion" },
+      { name: "Leg Extension", sets: 3, minReps: 12, maxReps: 15, restSeconds: 75, targetWeight: 47.5, notes: "Rectus femoris peak" },
+      { name: "Calf Raise", sets: 4, minReps: 12, maxReps: 15, restSeconds: 60, targetWeight: 57.5, notes: "Gastrocnemius stretch & pause" },
+      { name: "Hanging Leg Raise", sets: 3, minReps: 10, maxReps: 15, restSeconds: 60, targetWeight: null, notes: "Rectus abdominis & lower core" },
+    ],
+  },
+  {
+    dayName: "Day 4 — Push B (Shoulder Mass, Upper/Lower Chest, Triceps)",
+    dayType: "training",
+    description:
+      "Deltoid-focused push day hitting lower chest dips, constant-tension side delts, and all 3 tricep heads.",
+    estimatedMinutes: 65,
+    exercises: [
+      { name: "Seated Dumbbell Shoulder Press", sets: 4, minReps: 6, maxReps: 8, restSeconds: 150, targetWeight: 20, notes: "Anterior & medial deltoid mass" },
+      { name: "Incline Press", sets: 3, minReps: 8, maxReps: 10, restSeconds: 120, targetWeight: 20, notes: "Clavicular chest" },
+      { name: "Dips", sets: 3, minReps: 8, maxReps: 12, restSeconds: 120, targetWeight: null, notes: "Lower pectoral fibres & triceps" },
+      { name: "Cable Lateral Raise", sets: 4, minReps: 12, maxReps: 15, restSeconds: 60, targetWeight: 7.5, notes: "Constant-tension side delts" },
+      { name: "Cable Fly", sets: 3, minReps: 12, maxReps: 15, restSeconds: 60, targetWeight: 12.5, notes: "Sternal chest pump" },
+      { name: "Skull Crushers", sets: 3, minReps: 8, maxReps: 12, restSeconds: 90, targetWeight: 25, notes: "Full triceps overload" },
+    ],
+  },
+  {
+    dayName: "Day 5 — Pull B (Upper Back, Rear Delts, Short-Head Biceps, Core)",
+    dayType: "training",
+    description:
+      "Lat pulldown & unilateral row paired with rear delts, biceps short head, forearms, and weighted abs.",
+    estimatedMinutes: 65,
+    exercises: [
+      { name: "Lat Pulldown", sets: 4, minReps: 8, maxReps: 10, restSeconds: 120, targetWeight: 52.5, notes: "Wide lat sweep" },
+      { name: "Single-Arm Row", sets: 3, minReps: 8, maxReps: 10, restSeconds: 90, targetWeight: 25, notes: "Unilateral lat & rhomboid stretch" },
+      { name: "Rear Delt Fly", sets: 4, minReps: 12, maxReps: 15, restSeconds: 60, targetWeight: 7.5, notes: "Posterior deltoid isolation" },
+      { name: "Preacher Curl", sets: 3, minReps: 10, maxReps: 12, restSeconds: 60, targetWeight: 12.5, notes: "Biceps short head & peak" },
+      { name: "Hammer Curls", sets: 3, minReps: 10, maxReps: 12, restSeconds: 60, targetWeight: 12, notes: "Brachialis & forearm thickness" },
+      { name: "Cable Crunch", sets: 3, minReps: 12, maxReps: 15, restSeconds: 60, targetWeight: 30, notes: "Weighted rectus abdominis" },
+    ],
+  },
+  {
+    dayName: "Day 6 — Legs B (Posterior Chain, Glutes, Quads, Soleus)",
+    dayType: "training",
+    description:
+      "Posterior-chain and glute focus with front squats, split squats, hip thrusts, and seated soleus calves.",
+    estimatedMinutes: 70,
+    exercises: [
+      { name: "Deadlift", sets: 3, minReps: 4, maxReps: 6, restSeconds: 180, targetWeight: 97.5, notes: "Spinal erectors, hamstrings, glutes & traps" },
+      { name: "Front Squat", sets: 3, minReps: 6, maxReps: 8, restSeconds: 150, targetWeight: 57.5, notes: "Upright quads & vastus medialis" },
+      { name: "Bulgarian Split Squat", sets: 3, minReps: 8, maxReps: 10, restSeconds: 120, targetWeight: 16, notes: "8–10 reps per leg — quads & glutes" },
+      { name: "Barbell Hip Thrust", sets: 3, minReps: 8, maxReps: 12, restSeconds: 120, targetWeight: 80, notes: "Gluteus maximus peak" },
+      { name: "Leg Curl", sets: 3, minReps: 8, maxReps: 10, restSeconds: 90, targetWeight: 45, notes: "Hamstrings" },
+      { name: "Seated Calf Raise", sets: 4, minReps: 15, maxReps: 20, restSeconds: 60, targetWeight: 35, notes: "Soleus lower-leg thickness" },
+    ],
+  },
+  {
+    dayName: "Day 7 — Rest & Recovery",
+    dayType: "rest",
+    description: "Full recovery day: walking, mobility work, hydration, and sleep.",
+    estimatedMinutes: 0,
+    exercises: [],
+  },
+];
+
+export async function createCompletePplPlanForUser(
+  db: AppDatabase,
+  userId: string,
+  activate: boolean = false
+): Promise<string> {
+  return createSeededPlanFromTemplate(db, userId, {
+    name: "6-Day Push / Pull / Legs — Complete Development",
+    description:
+      "Full 6-day Push/Pull/Legs program hitting every muscle head (upper/mid/lower chest, front/side/rear delts, lats/rhomboids/traps, long/short biceps, all 3 triceps heads, quads, hamstrings, glutes, gastrocnemius/soleus calves, and core).",
+    goal: "hypertrophy",
+    experienceLevel: "intermediate",
+    scheduleType: "weekly",
+    versionLabel: "v1 — Complete Push/Pull/Legs",
+    changeSummary: "Complete 6-day Push/Pull/Legs program covering every muscle group",
+    days: DEFAULT_PPL_DAYS,
+    activate,
+  });
+}
+
+async function createSeededPlanFromTemplate(
+  db: AppDatabase,
+  userId: string,
+  tpl: {
+    name: string;
+    description: string;
+    goal: string;
+    experienceLevel: string;
+    scheduleType: string;
+    versionLabel: string;
+    changeSummary: string;
+    days: typeof DEFAULT_UPPER_LOWER_DAYS;
+    activate: boolean;
+  }
+): Promise<string> {
   const allExercises = await db.select().from(schema.exercises);
   const byName = new Map(allExercises.map((e) => [e.name.toLowerCase(), e.id]));
+
+  if (tpl.activate) {
+    await db
+      .update(schema.workoutPlans)
+      .set({ status: "paused", updatedAt: new Date() })
+      .where(
+        and(eq(schema.workoutPlans.userId, userId), eq(schema.workoutPlans.status, "active"))
+      );
+  }
 
   const [plan] = await db
     .insert(schema.workoutPlans)
     .values({
       userId,
-      name: "4-Day Upper/Lower — Strength + Size",
-      description:
-        "Balanced 4-day Upper/Lower split combining heavy compound strength (3–5 reps) with targeted hypertrophy accessories.",
-      goal: "strength_and_size",
-      experienceLevel: "intermediate",
-      scheduleType: "weekly",
-      status: activate ? "active" : "draft",
+      name: tpl.name,
+      description: tpl.description,
+      goal: tpl.goal,
+      experienceLevel: tpl.experienceLevel,
+      scheduleType: tpl.scheduleType,
+      status: tpl.activate ? "active" : "draft",
       startDate: new Date(Date.now() - 28 * 86400000).toISOString().slice(0, 10),
     })
     .returning();
@@ -658,8 +970,8 @@ export async function createDefaultUpperLowerPlanForUser(
     .values({
       planId: plan.id,
       versionNumber: 1,
-      name: "v1 — Initial 4-Day Upper/Lower",
-      changeSummary: "Seeded default 4-Day Upper/Lower Strength + Size template",
+      name: tpl.versionLabel,
+      changeSummary: tpl.changeSummary,
     })
     .returning();
 
@@ -668,8 +980,8 @@ export async function createDefaultUpperLowerPlanForUser(
     .set({ currentVersionId: version.id })
     .where(eq(schema.workoutPlans.id, plan.id));
 
-  for (let dIdx = 0; dIdx < DEFAULT_UPPER_LOWER_DAYS.length; dIdx++) {
-    const dayDef = DEFAULT_UPPER_LOWER_DAYS[dIdx];
+  for (let dIdx = 0; dIdx < tpl.days.length; dIdx++) {
+    const dayDef = tpl.days[dIdx];
     const [day] = await db
       .insert(schema.planDays)
       .values({
@@ -722,12 +1034,13 @@ async function seedReferenceAndDemoData(
     }
   }
 
-  // 2. Seed global exercises idempotently
+  // 2. Seed global exercises idempotently and backfill imageUrl on existing rows
   const existingExercises = await db.select().from(schema.exercises);
-  const exerciseByName = new Map(existingExercises.map((e) => [e.name.toLowerCase(), e.id]));
+  const exerciseByName = new Map(existingExercises.map((e) => [e.name.toLowerCase(), e]));
 
   for (const exDef of EXERCISES_SEED) {
-    if (!exerciseByName.has(exDef.name.toLowerCase())) {
+    const existingEx = exerciseByName.get(exDef.name.toLowerCase());
+    if (!existingEx) {
       const [insertedEx] = await db
         .insert(schema.exercises)
         .values({
@@ -738,13 +1051,14 @@ async function seedReferenceAndDemoData(
           movementPattern: exDef.movementPattern,
           category: exDef.category,
           instructions: exDef.instructions,
+          imageUrl: exDef.imageUrl,
           isCustom: false,
           isFavorite: ["Bench Press", "Squat", "Deadlift", "Overhead Press", "Pull-ups"].includes(
             exDef.name
           ),
         })
         .returning();
-      exerciseByName.set(exDef.name.toLowerCase(), insertedEx.id);
+      exerciseByName.set(exDef.name.toLowerCase(), insertedEx);
 
       const primaryMgId = muscleBySlug.get(exDef.primary.slug);
       if (primaryMgId) {
@@ -767,17 +1081,34 @@ async function seedReferenceAndDemoData(
           });
         }
       }
+    } else if (!existingEx.imageUrl && exDef.imageUrl) {
+      await db
+        .update(schema.exercises)
+        .set({ imageUrl: exDef.imageUrl })
+        .where(eq(schema.exercises.id, existingEx.id));
     }
   }
 
   if (options?.skipDemoUser) return;
 
-  // 3. Seed Demo User + 4 weeks of rich training history if no users exist yet
-  const [{ count }] = await db
-    .select({ count: sql<number>`count(*)::int` })
-    .from(schema.users);
-
-  if (count > 0) return;
+  // Ensure existing users receive the new 6-Day Push / Pull / Legs plan if they have no PPL plan yet
+  const existingUsers = await db.select().from(schema.users);
+  if (existingUsers.length > 0) {
+    for (const u of existingUsers) {
+      const userPlans = await db
+        .select()
+        .from(schema.workoutPlans)
+        .where(eq(schema.workoutPlans.userId, u.id));
+      const hasPpl = userPlans.some((p) =>
+        p.name.toLowerCase().includes("push / pull / legs")
+      );
+      if (!hasPpl) {
+        const hasActive = userPlans.some((p) => p.status === "active");
+        await createCompletePplPlanForUser(db, u.id, !hasActive);
+      }
+    }
+    return;
+  }
 
   const passwordHash = await bcrypt.hash("Workout123!", 10);
   const [demoUser] = await db
@@ -802,6 +1133,9 @@ async function seedReferenceAndDemoData(
 
   // Primary active plan: 4-Day Upper/Lower — Strength + Size
   const upperLowerPlanId = await createDefaultUpperLowerPlanForUser(db, demoUser.id, true);
+
+  // Complete 6-Day Push / Pull / Legs plan
+  await createCompletePplPlanForUser(db, demoUser.id, false);
 
   // Secondary draft plan so multi-plan switching is immediately demonstrable
   const [fbPlan] = await db
@@ -845,11 +1179,11 @@ async function seedReferenceAndDemoData(
     .returning();
 
   for (const [idx, name] of ["Squat", "Bench Press", "Barbell Row", "Face Pull"].entries()) {
-    const exId = exerciseByName.get(name.toLowerCase());
-    if (exId) {
+    const exRow = exerciseByName.get(name.toLowerCase());
+    if (exRow) {
       await db.insert(schema.planExercises).values({
         planDayId: fbDayA.id,
-        exerciseId: exId,
+        exerciseId: exRow.id,
         sequenceOrder: idx + 1,
         plannedSets: 3,
         minReps: 6,

@@ -4,10 +4,8 @@ import { clsx } from "clsx";
 export function Card({
   className,
   children,
-}: {
-  className?: string;
-  children: React.ReactNode;
-}) {
+  ...props
+}: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
       style={{ boxShadow: "var(--shadow-card)" }}
@@ -15,6 +13,7 @@ export function Card({
         "rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-colors duration-150",
         className
       )}
+      {...props}
     >
       {children}
     </div>

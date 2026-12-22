@@ -10,6 +10,7 @@ export const ExerciseInputSchema = z.object({
   movementPattern: z.string().min(1).max(60).default("compound"),
   category: z.string().min(1).max(60).default("strength"),
   instructions: z.string().max(4000).optional().default(""),
+  imageUrl: z.string().max(500).nullable().optional(),
   isFavorite: z.boolean().optional().default(false),
   primaryMuscleGroupId: z.string().uuid(),
   primaryHeadFocus: z.string().max(120).optional().default(""),
@@ -138,6 +139,7 @@ export async function createCustomExercise(
         movementPattern: input.movementPattern,
         category: input.category,
         instructions: input.instructions ?? "",
+        imageUrl: input.imageUrl ?? null,
         isCustom: true,
         isFavorite: input.isFavorite ?? false,
       })
@@ -200,6 +202,7 @@ export async function updateExercise(
     if (input.movementPattern !== undefined) patch.movementPattern = input.movementPattern;
     if (input.category !== undefined) patch.category = input.category;
     if (input.instructions !== undefined) patch.instructions = input.instructions;
+    if (input.imageUrl !== undefined) patch.imageUrl = input.imageUrl;
     if (input.isFavorite !== undefined) patch.isFavorite = input.isFavorite;
 
     if (Object.keys(patch).length > 0) {

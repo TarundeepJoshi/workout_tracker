@@ -75,6 +75,7 @@ async function loadVersionStructure(db: AppDatabase, versionId: string) {
             exerciseName: schema.exercises.name,
             equipment: schema.exercises.equipment,
             movementPattern: schema.exercises.movementPattern,
+            imageUrl: schema.exercises.imageUrl,
           })
           .from(schema.planExercises)
           .innerJoin(schema.exercises, eq(schema.planExercises.exerciseId, schema.exercises.id))

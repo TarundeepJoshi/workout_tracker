@@ -95,6 +95,16 @@ export default function PlansPage() {
     }
   }
 
+  async function handleImportPpl() {
+    setBusyId("seed-ppl");
+    try {
+      await apiFetch("/api/v1/workout-plans/seed-ppl", { method: "POST" });
+      await loadPlans();
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   if (loading) return <LoadingSpinner label="Loading workout plans" />;
 
   const statusVariant = (status: string) => {
@@ -120,10 +130,21 @@ export default function PlansPage() {
         <div className="flex flex-wrap gap-2">
           <Button
             variant="secondary"
+            size="sm"
+            className="sm:h-9 sm:px-3.5 sm:text-sm"
+            onClick={handleImportPpl}
+            disabled={busyId === "seed-ppl"}
+          >
+            {busyId === "seed-ppl" ? "Adding PPL..." : "+ 6-Day Push/Pull/Legs"}
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            className="sm:h-9 sm:px-3.5 sm:text-sm"
             onClick={handleImportDefault}
             disabled={busyId === "seed"}
           >
-            Add 4-Day Upper/Lower Template
+            + 4-Day Upper/Lower
           </Button>
           <Link href="/plans/new">
             <Button>

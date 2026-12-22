@@ -26,6 +26,7 @@ export interface LibraryExercise {
   equipment: string;
   movementPattern: string;
   category: string;
+  imageUrl?: string | null;
   primaryMuscle: { muscleName: string; muscleSlug: string; headFocus: string } | null;
 }
 
@@ -1209,18 +1210,29 @@ export function PlanBuilder({ initial }: { initial?: PlanBuilderInitialData }) {
               {filteredLibrary.map((ex) => (
                 <div
                   key={ex.id}
-                  className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-2)] px-3 py-2.5 hover:border-blue-500/40 transition-colors"
+                  className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-2)] px-3 py-2 hover:border-blue-500/40 transition-colors"
                 >
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold truncate">{ex.name}</p>
-                    <p className="text-[11px] text-[var(--text-muted)] capitalize">
-                      {ex.primaryMuscle?.muscleName ?? "General"} • {ex.equipment}
-                    </p>
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    {ex.imageUrl && (
+                      <img
+                        src={ex.imageUrl}
+                        alt={ex.name}
+                        className="w-12 h-8 rounded object-contain bg-[#13151a] border border-[var(--border-subtle)] shrink-0"
+                        loading="lazy"
+                      />
+                    )}
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold truncate">{ex.name}</p>
+                      <p className="text-[11px] text-[var(--text-muted)] capitalize truncate">
+                        {ex.primaryMuscle?.muscleName ?? "General"} • {ex.equipment}
+                      </p>
+                    </div>
                   </div>
                   <Button
                     type="button"
                     size="sm"
                     variant="secondary"
+                    className="shrink-0"
                     disabled={activeDay?.dayType === "rest"}
                     onClick={() => addExerciseToActiveDay(ex)}
                   >

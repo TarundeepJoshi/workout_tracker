@@ -50,6 +50,8 @@ interface SessionExerciseItem {
   status: string;
   notes: string;
   equipment: string;
+  imageUrl?: string | null;
+  instructions?: string;
   muscles: Array<{ role: string; muscleName: string; headFocus: string }>;
   sets: WorkoutSetItem[];
   personalRecords: Array<{ recordType: string; value: number; contextValue: string }>;
@@ -128,6 +130,11 @@ export default function LiveWorkoutSessionPage() {
     newPersonalRecords: NewlyAchievedPR[];
   } | null>(null);
   const [finishing, setFinishing] = useState(false);
+  const [guideModal, setGuideModal] = useState<{
+    name: string;
+    imageUrl: string;
+    instructions: string;
+  } | null>(null);
 
   const debounceTimers = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
 
@@ -705,6 +712,34 @@ export default function LiveWorkoutSessionPage() {
 
               {isOpen && (
                 <div className="px-4 pb-4 pt-3 border-t border-[var(--border-subtle)] space-y-4">
+                  {ex.imageUrl && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setGuideModal({
+                          name: ex.exerciseNameSnapshot,
+                          imageUrl: ex.imageUrl!,
+                          instructions: ex.instructions ?? "",
+                        })
+                      }
+                      className="w-full rounded-lg border border-[var(--border-subtle)] bg-[#13151a] p-2.5 flex items-center gap-3 text-left hover:border-[var(--accent)] transition-colors cursor-pointer"
+                    >
+                      <img
+                        src={ex.imageUrl}
+                        alt={`${ex.exerciseNameSnapshot} form diagram`}
+                        className="w-24 sm:w-28 h-16 object-contain shrink-0 rounded"
+                      />
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-fg)]">
+                          Form &amp; Target Muscle Guide
+                        </p>
+                        <p className="text-xs text-slate-300 line-clamp-2 mt-0.5">
+                          {ex.instructions || "Tap to enlarge movement & anatomy diagram."}
+                        </p>
+                      </div>
+                    </button>
+                  )}
+
                   <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface-2)] p-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
                     <div className="space-y-0.5">
                       {ex.previousPerformance ? (
@@ -939,6 +974,37 @@ export default function LiveWorkoutSessionPage() {
           onChange={(e) => setSessionNotes(e.target.value)}
         />
       </Card>
+
+      {guideModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4"
+          onClick={() => setGuideModal(null)}
+        >
+          <Card
+            className="w-full max-w-md p-5 space-y-3 animate-enter"
+            onClick={(e: React.MouseEvent) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-base font-bold">{guideModal.name}</h3>
+              <Button size="sm" variant="ghost" onClick={() => setGuideModal(null)}>
+                Close
+              </Button>
+            </div>
+            <div className="rounded-lg border border-[var(--border-subtle)] bg-[#13151a] p-2">
+              <img
+                src={guideModal.imageUrl}
+                alt={guideModal.name}
+                className="w-full h-52 object-contain"
+              />
+            </div>
+            {guideModal.instructions && (
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                <strong>Form cues:</strong> {guideModal.instructions}
+              </p>
+            )}
+          </Card>
+        </div>
+      )}
 
       {summaryModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-xs p-4">

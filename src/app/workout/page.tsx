@@ -22,6 +22,7 @@ interface PlanItem {
     exercises: Array<{
       id: string;
       exerciseName: string;
+      imageUrl?: string | null;
       plannedSets: number;
       minReps: number;
       maxReps: number;
@@ -175,15 +176,23 @@ export default function StartWorkoutPage() {
                   {day.exercises.map((ex, i) => (
                     <div
                       key={ex.id}
-                      className="px-5 py-2.5 flex items-center justify-between text-xs"
+                      className="px-4 sm:px-5 py-2.5 flex items-center justify-between gap-2 text-xs"
                     >
-                      <span className="font-medium">
-                        <span className="font-mono text-[var(--text-muted)] mr-2">
+                      <span className="font-medium flex items-center gap-2.5 min-w-0">
+                        <span className="font-mono text-[var(--text-muted)] shrink-0">
                           {String(i + 1).padStart(2, "0")}
                         </span>
-                        {ex.exerciseName}
+                        {ex.imageUrl && (
+                          <img
+                            src={ex.imageUrl}
+                            alt={ex.exerciseName}
+                            className="w-10 h-7 rounded object-contain bg-[#13151a] border border-[var(--border-subtle)] shrink-0"
+                            loading="lazy"
+                          />
+                        )}
+                        <span className="truncate">{ex.exerciseName}</span>
                       </span>
-                      <span className="font-mono text-[var(--text-secondary)]">
+                      <span className="font-mono text-[var(--text-secondary)] shrink-0">
                         {ex.plannedSets} ×{" "}
                         {ex.minReps === ex.maxReps ? ex.minReps : `${ex.minReps}–${ex.maxReps}`}
                       </span>

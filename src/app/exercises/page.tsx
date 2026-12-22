@@ -20,6 +20,7 @@ interface ExerciseItem {
   movementPattern: string;
   category: string;
   instructions: string;
+  imageUrl: string | null;
   isCustom: boolean;
   isFavorite: boolean;
   primaryMuscle: {
@@ -359,6 +360,19 @@ export default function ExercisesPage() {
               key={ex.id}
               className="flex flex-col justify-between overflow-hidden hover:border-[var(--border-strong)] transition-colors"
             >
+              {ex.imageUrl && (
+                <Link
+                  href={`/exercises/${ex.id}`}
+                  className="block border-b border-[var(--border-subtle)] bg-[#13151a] overflow-hidden"
+                >
+                  <img
+                    src={ex.imageUrl}
+                    alt={`${ex.name} exercise guide and target muscle`}
+                    className="w-full h-36 sm:h-40 object-contain p-2"
+                    loading="lazy"
+                  />
+                </Link>
+              )}
               <div className="p-4 space-y-2.5">
                 <div className="flex items-start justify-between gap-2">
                   <div>

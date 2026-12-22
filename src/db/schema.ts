@@ -126,6 +126,7 @@ export const exercises = pgTable(
     movementPattern: varchar("movement_pattern", { length: 60 }).default("compound").notNull(),
     category: varchar("category", { length: 60 }).default("strength").notNull(),
     instructions: text("instructions").default("").notNull(),
+    imageUrl: varchar("image_url", { length: 500 }),
     isCustom: boolean("is_custom").default(false).notNull(),
     isFavorite: boolean("is_favorite").default(false).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),

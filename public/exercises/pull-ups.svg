@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 190" fill="none">
+  <rect width="320" height="190" rx="14" fill="#13151a"/>
+  <rect x="1" y="1" width="318" height="188" rx="13" stroke="#262a34" stroke-width="2"/>
+  <line x1="194" y1="16" x2="194" y2="174" stroke="#242833" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <!-- Left: Exercise Biomechanics -->
+  <g>
+    <!-- Pull-up Bar -->
+    <line x1="36" y1="34" x2="154" y2="34" stroke="#64748b" stroke-width="6" stroke-linecap="round"/>
+    <line x1="44" y1="24" x2="44" y2="160" stroke="#334155" stroke-width="5"/>
+    <line x1="146" y1="24" x2="146" y2="160" stroke="#334155" stroke-width="5"/>
+    <!-- Lifter hanging & pulling -->
+    <circle cx="95" cy="64" r="10" fill="#94a3b8"/>
+    <path d="M95 76 L95 122 L88 150 M95 122 L104 150" stroke="#cbd5e1" stroke-width="9" stroke-linecap="round" fill="none"/>
+    <path d="M95 80 L70 36 M95 80 L120 36" stroke="#e2e8f0" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M164 102 L164 56 M158 63 L164 54 L170 63" stroke="#f97316" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  </g>
+  <!-- Right: Target Muscle Anatomy Map -->
+  <g>
+    <circle cx="257" cy="36" r="10" fill="#334155"/>
+    <path d="M238 52 C245 48 269 48 276 52 L274 92 L240 92 Z" fill="#242833"/>
+    <rect x="228" y="54" width="9" height="44" rx="4" fill="#242833"/>
+    <rect x="277" y="54" width="9" height="44" rx="4" fill="#242833"/>
+    <rect x="241" y="94" width="13" height="62" rx="6" fill="#242833"/>
+    <rect x="260" y="94" width="13" height="62" rx="6" fill="#242833"/>
+    <path d="M240 58 L257 84 L274 58 L266 54 L257 62 L248 54 Z" fill="#f97316"/>
+  </g>
+  <!-- Label Chip -->
+  <rect x="204" y="162" width="106" height="20" rx="6" fill="#191c23" stroke="#2d3340"/>
+  <text x="257" y="175" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="600" fill="#f97316">Lats · Bodyweight</text>
+</svg>

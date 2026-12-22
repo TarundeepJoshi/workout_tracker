@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 190" fill="none">
+  <rect width="320" height="190" rx="14" fill="#13151a"/>
+  <rect x="1" y="1" width="318" height="188" rx="13" stroke="#262a34" stroke-width="2"/>
+  <line x1="194" y1="16" x2="194" y2="174" stroke="#242833" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <!-- Left: Exercise Biomechanics -->
+  <g>
+    <!-- Preacher Bench Curl -->
+    <path d="M88 94 L126 126 L118 134 L82 102 Z" fill="#475569"/>
+    <rect x="64" y="128" width="52" height="8" rx="3" fill="#475569"/>
+    <circle cx="72" cy="72" r="10" fill="#94a3b8"/>
+    <path d="M74 84 L74 126 L98 152" stroke="#cbd5e1" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M78 86 L108 114 L128 84" stroke="#e2e8f0" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <rect x="122" y="76" width="14" height="10" rx="3" fill="#f97316"/>
+    <path d="M142 106 Q148 92 138 78" stroke="#f97316" stroke-width="2.2" fill="none"/>
+  </g>
+  <!-- Right: Target Muscle Anatomy Map -->
+  <g>
+    <circle cx="257" cy="36" r="10" fill="#334155"/>
+    <path d="M238 52 C245 48 269 48 276 52 L274 92 L240 92 Z" fill="#242833"/>
+    <rect x="228" y="54" width="9" height="44" rx="4" fill="#242833"/>
+    <rect x="277" y="54" width="9" height="44" rx="4" fill="#242833"/>
+    <rect x="241" y="94" width="13" height="62" rx="6" fill="#242833"/>
+    <rect x="260" y="94" width="13" height="62" rx="6" fill="#242833"/>
+    <ellipse cx="233" cy="76" rx="5" ry="9" fill="#f97316"/><ellipse cx="281" cy="76" rx="5" ry="9" fill="#f97316"/>
+  </g>
+  <!-- Label Chip -->
+  <rect x="204" y="162" width="106" height="20" rx="6" fill="#191c23" stroke="#2d3340"/>
+  <text x="257" y="175" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="600" fill="#f97316">Biceps Short Head</text>
+</svg>

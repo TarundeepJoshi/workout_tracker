@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 190" fill="none">
+  <rect width="320" height="190" rx="14" fill="#13151a"/>
+  <rect x="1" y="1" width="318" height="188" rx="13" stroke="#262a34" stroke-width="2"/>
+  <line x1="194" y1="16" x2="194" y2="174" stroke="#242833" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <!-- Left: Exercise Biomechanics -->
+  <g>
+    <!-- Lying EZ-Bar Skull Crusher -->
+    <rect x="34" y="128" width="112" height="10" rx="3" fill="#475569"/>
+    <rect x="48" y="138" width="8" height="22" rx="2" fill="#334155"/>
+    <rect x="124" y="138" width="8" height="22" rx="2" fill="#334155"/>
+    <circle cx="48" cy="113" r="10" fill="#94a3b8"/>
+    <path d="M58 118 L112 118 L138 148" stroke="#cbd5e1" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M74 116 L68 82 L44 76" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <circle cx="44" cy="76" r="8" fill="#f97316"/>
+    <path d="M46 60 Q64 56 76 72 M71 64 L77 73 L66 72" stroke="#f97316" stroke-width="2.2" fill="none"/>
+  </g>
+  <!-- Right: Target Muscle Anatomy Map -->
+  <g>
+    <circle cx="257" cy="36" r="10" fill="#334155"/>
+    <path d="M238 52 C245 48 269 48 276 52 L274 92 L240 92 Z" fill="#242833"/>
+    <rect x="228" y="54" width="9" height="44" rx="4" fill="#242833"/>
+    <rect x="277" y="54" width="9" height="44" rx="4" fill="#242833"/>
+    <rect x="241" y="94" width="13" height="62" rx="6" fill="#242833"/>
+    <rect x="260" y="94" width="13" height="62" rx="6" fill="#242833"/>
+    <rect x="229" y="68" width="7" height="18" rx="3" fill="#f97316"/><rect x="278" y="68" width="7" height="18" rx="3" fill="#f97316"/>
+  </g>
+  <!-- Label Chip -->
+  <rect x="204" y="162" width="106" height="20" rx="6" fill="#191c23" stroke="#2d3340"/>
+  <text x="257" y="175" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="600" fill="#f97316">All 3 Tricep Heads</text>
+</svg>

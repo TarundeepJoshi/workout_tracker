@@ -36,6 +36,7 @@ interface ExerciseDetail {
   movementPattern: string;
   category: string;
   instructions: string;
+  imageUrl: string | null;
   primaryMuscle: { muscleName: string; headFocus: string } | null;
   secondaryMuscles: Array<{ muscleName: string; headFocus: string }>;
 }
@@ -119,6 +120,15 @@ export default function ExerciseProgressionPage() {
           <h2 className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)]">
             Profile &amp; Execution
           </h2>
+          {exercise.imageUrl && (
+            <div className="rounded-lg border border-[var(--border-subtle)] bg-[#13151a] p-2 overflow-hidden">
+              <img
+                src={exercise.imageUrl}
+                alt={`${exercise.name} form and muscle diagram`}
+                className="w-full max-h-52 object-contain mx-auto"
+              />
+            </div>
+          )}
           <p className="text-sm text-[var(--text-primary)]">{exercise.description}</p>
           {exercise.instructions && (
             <p className="text-xs text-[var(--text-secondary)] rounded-lg bg-[var(--bg-surface-2)] p-3 border border-[var(--border-subtle)]">
